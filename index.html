@@ -1,0 +1,2208 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>乱世群雄 Warlords of the Late Han</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Ma+Shan+Zheng&family=Noto+Serif+SC:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:url('art/map-paper.webp');
+  /* 大漆 lacquer ground */
+  --bg:#15110c; --bg2:#1d1811; --panel:#1a1510; --panel2:#241d14; --raise:#2c2318;
+  /* 宣纸 ivory text on lacquer */
+  --ink:#ece0c6; --ink2:#9d8d70;
+  /* 铜线 bronze hairlines */
+  --line:#4a3a26; --line2:#6b5436;
+  --gold:#c9a227; --gold2:#e8cc78; --cinnabar:#b8352a; --cinnabar2:#d9533f;
+  --bronze:#9c7b3c; --jade:#4f9280;
+  --good:#7fab62; --bad:#d4553c;
+  --shadow:rgba(0,0,0,.65);
+  --fret:url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='8' viewBox='0 0 24 8'%3E%3Cpath d='M1 7V2h5v3h3V2h5v3h3V2h5v5' fill='none' stroke='%236b5436' stroke-width='1.1'/%3E%3C/svg%3E");
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:"Noto Serif SC","Songti SC","SimSun",Georgia,serif;font-size:15px;line-height:1.55;min-height:100vh}
+.brush{font-family:"Ma Shan Zheng","Kaiti SC","STKaiti","KaiTi",serif;font-weight:400}
+button{font:inherit}
+:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+
+header{display:flex;align-items:center;gap:16px;flex-wrap:wrap;padding:10px 18px;background:var(--bg2);border-bottom:2px solid var(--ink)}
+.chop{background:var(--cinnabar);color:#fbf1e4;font-family:"Ma Shan Zheng","KaiTi",serif;font-size:22px;line-height:1.05;padding:5px 6px;border-radius:3px;display:flex;flex-direction:column;align-items:center;flex:none}
+.brand h1{margin:0;font-size:17px;font-weight:700}
+.brand p{margin:0;font-size:12.5px;color:var(--ink2)}
+.date{font-size:28px;line-height:1}
+.date small{font-family:"Noto Serif SC",serif;font-size:12.5px;color:var(--ink2);display:block;margin-top:3px}
+.realm{display:flex;gap:18px;flex-wrap:wrap;margin-left:auto;align-items:center}
+.realm .kv{display:flex;flex-direction:column;line-height:1.15}
+.realm .kv b{font-size:17px}
+.realm .kv span{font-size:12px;color:var(--ink2)}
+.swatch{display:inline-block;width:12px;height:12px;border-radius:50%;border:1.5px solid var(--ink);vertical-align:-1px;margin-right:6px}
+
+.btn{border:1.5px solid var(--ink);background:var(--panel);color:var(--ink);padding:6px 12px;border-radius:3px;cursor:pointer;transition:background .12s,color .12s}
+.btn:hover:not(:disabled){background:var(--ink);color:var(--bg)}
+.btn:disabled{opacity:.38;cursor:not-allowed}
+.btn.seal{background:var(--cinnabar);border-color:var(--cinnabar);color:#fbf1e4;font-weight:600}
+.btn.seal:hover:not(:disabled){background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.btn.small{padding:3px 8px;font-size:13px}
+.langsw{display:flex;border:1.5px solid var(--ink);border-radius:3px;overflow:hidden;flex:none}
+.langsw button{border:0;background:var(--panel);color:var(--ink2);padding:5px 9px;cursor:pointer;font-size:13px;line-height:1.2}
+.langsw button+button{border-left:1.5px solid var(--line)}
+.langsw button.on{background:var(--ink);color:var(--bg);font-weight:700}
+
+main{display:grid;grid-template-columns:minmax(0,1fr) 400px;min-height:calc(100vh - 62px)}
+#left{padding:14px;display:flex;flex-direction:column;gap:12px;min-width:0;border-right:1px solid var(--line)}
+#mapbox{position:relative}
+svg#map{width:100%;height:auto;display:block;border:2px solid var(--ink);border-radius:4px;background:#17333a;user-select:none}
+svg .seatint{fill:#1f4a52;opacity:.42}
+svg .landtint{fill:#efe3c0;opacity:.3;pointer-events:none}
+svg .coast{fill:none;stroke:#f2ead3;stroke-width:1.5;opacity:.5}
+svg .isle{fill:#4a4a38;stroke:#cfe3df;stroke-width:1;opacity:.75}
+svg .shoreglow{fill:none;stroke:#0d2b30;stroke-width:7;opacity:.4;filter:blur(3px)}
+svg .vig{fill:none;pointer-events:none;
+  stroke:#141c18;stroke-width:120;opacity:.26;filter:blur(34px);
+  x:-60;y:-60;width:1120;height:840}
+svg .river{fill:none;stroke-linecap:round;stroke-linejoin:round}
+svg .river.glowline{stroke:#07262c;opacity:.22;filter:blur(4px)}
+svg .river.deep{stroke:#6d9ca3;opacity:.34;filter:blur(.6px)}
+svg .river.lite{stroke:#dcf0ee;opacity:.3}
+svg .riverlabel{fill:#eaf4f2;font-size:16px;opacity:.9;letter-spacing:3px;paint-order:stroke;stroke:rgba(10,30,34,.75);stroke-width:4px}
+/* mountains */
+svg .pk-dark{fill:#6d6a56}
+svg .pk-lite{fill:#a9a383}
+svg .pk-snow{fill:#e8e4d2}
+svg .pk-line{fill:none;stroke:#504d3d;stroke-width:.8;opacity:.55;stroke-linejoin:round}
+svg .tree{fill:#6b7a52;opacity:.72}
+svg .tree.d{fill:#56653f}
+/* 古道 ancient roads */
+svg .rd-edge{fill:none;stroke:#1d1608;stroke-width:7;opacity:.3;stroke-linecap:round;filter:blur(1.6px)}
+svg .rd-bed{fill:none;stroke:#e6d6ad;stroke-width:3.2;opacity:.82;stroke-linecap:round}
+svg .rd-mid{fill:none;stroke:#6d5a30;stroke-width:1;opacity:.55;stroke-dasharray:5 7;stroke-linecap:round}
+svg .rd.hot .rd-edge{stroke:var(--gold);opacity:.55;stroke-width:9}
+svg .rd.hot .rd-bed{stroke:#f0d98b;opacity:1}
+svg .rd.hot .rd-mid{stroke:#7a5c14;opacity:.8;stroke-dasharray:none}
+/* city icons */
+svg .city{cursor:pointer}
+svg .city .plinth{fill:#2b2a20;opacity:.26}
+svg .city .wall{stroke:#2b2a20;stroke-width:1.2;stroke-linejoin:round}
+svg .city .roof{stroke:#2b2a20;stroke-width:1.1;stroke-linejoin:round}
+svg .city .dark{fill:#241f18}
+svg .city .gloss{fill:#fff;opacity:.17;pointer-events:none}
+svg .city .cityart{filter:saturate(.92) brightness(1.04)}
+svg .city .sheen{fill:url(#sheenG);opacity:0;pointer-events:none}
+svg .city:hover .sheen{animation:sheen .85s ease-out}
+@keyframes sheen{0%{opacity:0;transform:translateX(-26px)}22%{opacity:.85}100%{opacity:0;transform:translateX(26px)}}
+svg .city:hover .icon{filter:brightness(1.1)}
+svg .city .icon{transition:filter .18s}
+svg .city.mine .halo{fill:none;stroke:#fff;stroke-width:1.6;opacity:.5}
+svg .city .zh{font-family:"Ma Shan Zheng","KaiTi",serif;font-size:18px;fill:#241f18;text-anchor:middle;paint-order:stroke;stroke:rgba(248,243,228,.96);stroke-width:5.5px}
+svg .city .en{font-size:10px;fill:#4a4535;text-anchor:middle;paint-order:stroke;stroke:rgba(240,233,212,.9);stroke-width:3.5px}
+svg .city .tr{font-size:10px;font-weight:700;fill:#241f18;text-anchor:middle;paint-order:stroke;stroke:rgba(240,233,212,.9);stroke-width:3.5px}
+svg .ring{fill:none;stroke:var(--cinnabar);stroke-width:2.5;stroke-dasharray:6 4;animation:spin 8s linear infinite;transform-box:fill-box;transform-origin:center}
+svg .target{fill:none;stroke:var(--gold);stroke-width:3;animation:pulse 1.1s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+svg .dim{opacity:.35}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes pulse{50%{transform:scale(1.25);opacity:.4}}
+@media (prefers-reduced-motion: reduce){svg .ring,svg .target,svg .city:hover .sheen{animation:none}}
+
+#factions{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px}
+#factions .f{display:flex;align-items:center;white-space:nowrap}
+#factions .f.dead{opacity:.35;text-decoration:line-through}
+#factions .f.me{font-weight:700}
+
+#logbox{border:1.5px solid var(--line);border-radius:4px;background:var(--panel);max-height:200px;overflow:auto;padding:6px 10px;font-size:13.5px}
+#logbox h3{margin:2px 0 6px;font-size:15px}
+#logbox div{padding:2px 0;border-bottom:1px dotted var(--line)}
+#logbox div:last-child{border-bottom:0}
+#logbox .t{color:var(--ink2);margin-right:8px;font-size:12px}
+#logbox .good{color:var(--good)}
+#logbox .bad{color:var(--bad)}
+#logbox .war{color:var(--gold)}
+
+#panel{padding:14px 16px;background:var(--panel);overflow:auto}
+.cityhead{display:flex;align-items:center;gap:12px;margin-bottom:10px}
+.cityhead .big{font-size:40px;line-height:1}
+.cityhead .who{font-size:13px;color:var(--ink2)}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:6px 14px;margin-bottom:12px}
+.stat{font-size:13px}
+.stat .row{display:flex;justify-content:space-between}
+.stat .row b{font-size:14px}
+.meter{height:5px;background:var(--bg2);border-radius:3px;overflow:hidden;margin-top:2px}
+.meter i{display:block;height:100%;background:var(--bronze)}
+h2.sec{font-size:15px;margin:14px 0 6px;padding-bottom:3px;border-bottom:1.5px solid var(--ink);display:flex;justify-content:space-between;align-items:baseline}
+h2.sec small{font-weight:400;color:var(--ink2);font-size:12px}
+.offs{display:flex;flex-direction:column;gap:4px}
+.off{display:grid;grid-template-columns:auto 1fr;align-items:stretch;gap:9px;padding:5px;border:1.5px solid var(--line);border-radius:3px;background:var(--bg);cursor:pointer;text-align:left;color:var(--ink);width:100%}
+.port{position:relative;flex:none;border:1.5px solid var(--ink);border-radius:2px;overflow:hidden;background-size:cover;background-position:center top;box-shadow:0 1px 3px var(--shadow)}
+.port img{width:100%;height:100%;object-fit:cover;object-position:center top;display:block}
+.port.r48{width:48px;height:58px}
+.port.r64{width:64px;height:77px}
+.port.r120{width:120px;height:144px;border-width:2px}
+.port.r180{width:180px;height:216px;border-width:2px}
+.port.lordmark::after{content:"";position:absolute;inset:0;border:2px solid var(--gold);pointer-events:none}
+.off .body{display:flex;flex-direction:column;justify-content:center;gap:3px;min-width:0}
+.off .hdr{display:flex;align-items:baseline;gap:6px;min-width:0}
+.off .hdr b{font-size:16px;white-space:nowrap}
+.off .hdr span{font-size:11px;color:var(--ink2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sb{display:grid;grid-template-columns:repeat(2,1fr);gap:1px 10px}
+.sb .s{display:grid;grid-template-columns:14px 1fr 22px;align-items:center;gap:4px;font-size:10.5px;color:var(--ink2)}
+.sb .s i{height:4px;border-radius:2px;background:var(--bg2);overflow:hidden;display:block}
+.sb .s i u{display:block;height:100%;text-decoration:none}
+.sb .s em{font-style:normal;text-align:right;font-variant-numeric:tabular-nums;color:var(--ink);font-size:11px}
+.sb .s.k0 u{background:var(--bronze)} .sb .s.k1 u{background:var(--cinnabar)}
+.sb .s.k2 u{background:#5b8fb0} .sb .s.k3 u{background:var(--gold)}
+.off .info{align-self:flex-start;margin-left:auto;font-size:11px;color:var(--ink2);border:1px solid var(--line);border-radius:2px;padding:0 4px;background:var(--panel)}
+.off .info:hover{border-color:var(--ink);color:var(--ink)}
+/* officer sheet */
+.sheet{display:grid;grid-template-columns:auto 1fr;gap:16px}
+.sheet .meta{display:flex;flex-direction:column;gap:2px}
+.sheet .nm{font-size:40px;line-height:1.05}
+.sheet .en{color:var(--ink2);font-size:14px}
+.sheet .where{font-size:13px;margin-top:4px}
+.bigstats{display:grid;grid-template-columns:repeat(2,1fr);gap:8px 18px;margin-top:12px}
+.bigstats .s{display:grid;grid-template-columns:44px 1fr 30px;align-items:center;gap:7px;font-size:13px}
+.bigstats .s i{height:9px;border-radius:2px;background:var(--bg2);border:1px solid var(--line);overflow:hidden;display:block}
+.bigstats .s i u{display:block;height:100%;text-decoration:none}
+.bigstats .s em{font-style:normal;text-align:right;font-size:17px;font-weight:700;font-variant-numeric:tabular-nums}
+.bigstats .s.k0 u{background:var(--bronze)} .bigstats .s.k1 u{background:var(--cinnabar)}
+.bigstats .s.k2 u{background:#5b8fb0} .bigstats .s.k3 u{background:var(--gold)}
+.traits{display:flex;flex-wrap:wrap;gap:5px;margin-top:12px}
+.trait{font-size:12px;border:1.5px solid var(--line);border-radius:2px;padding:1px 7px;background:var(--bg)}
+.trait.hi{border-color:var(--cinnabar);color:var(--cinnabar)}
+/* battle portraits */
+.side .crew{display:flex;gap:5px;align-items:flex-start;margin:6px 0}
+.side .crew .rest{display:flex;flex-direction:column;gap:3px;font-size:12px;padding-top:1px}
+.side .crew .rest .nmx{white-space:nowrap}
+.side .crew .rest small{color:var(--ink2)}
+.off .nm{display:flex;flex-direction:column;line-height:1.2}
+.off .nm b{font-size:15px}
+.off .nm span{font-size:11.5px;color:var(--ink2)}
+.off .n{text-align:center;font-size:13px}
+.off .n small{display:block;font-size:10px;color:var(--ink2)}
+.off.sel{border-color:var(--cinnabar);box-shadow:inset 4px 0 0 var(--cinnabar)}
+.off.done{opacity:.45;cursor:default}
+.off.static{cursor:default}
+.lord{color:var(--cinnabar);font-size:11px;margin-left:4px}
+.cmds{display:grid;grid-template-columns:repeat(2,1fr);gap:6px}
+.cmd{display:flex;align-items:center;gap:8px;padding:6px 8px;text-align:left}
+.cmd .brush{font-size:21px;line-height:1;white-space:nowrap}
+.cmd .tx{display:flex;flex-direction:column;line-height:1.15}
+.cmd .tx small{font-size:11px;color:inherit;opacity:.75}
+.hint{font-size:13px;color:var(--ink2);margin:6px 0}
+.banner{border:2px solid var(--gold);background:var(--bg);padding:10px;border-radius:4px;margin-bottom:10px}
+.rumor{font-size:13px;color:var(--gold);margin-top:6px}
+.toggle{display:flex;align-items:center;gap:8px;font-size:13px;margin:10px 0 0;cursor:pointer}
+.clist{width:100%;border-collapse:collapse;font-size:13px}
+.clist th{text-align:left;font-weight:600;color:var(--ink2);border-bottom:1.5px solid var(--ink);padding:3px 4px}
+.clist td{padding:4px;border-bottom:1px dotted var(--line)}
+.clist tr{cursor:pointer}
+.clist tr:hover td{background:var(--bg)}
+.num{text-align:right;font-variant-numeric:tabular-nums}
+
+.overlay{position:fixed;inset:0;background:rgba(10,18,14,.55);display:flex;align-items:center;justify-content:center;padding:14px;z-index:50}
+.modal{background:var(--panel);border:2px solid var(--ink);border-radius:4px;box-shadow:0 18px 50px var(--shadow);width:min(760px,100%);max-height:92vh;overflow:auto;padding:18px 20px}
+.modal h2{margin:0 0 4px;font-size:22px}
+.modal .sub{color:var(--ink2);font-size:13px;margin:0 0 12px}
+.actions{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;margin-top:14px}
+label.rng{display:block;margin:10px 0}
+label.rng .row{display:flex;justify-content:space-between;font-size:14px}
+input[type=range]{width:100%;accent-color:var(--cinnabar)}
+
+/* title screen */
+.title{width:min(980px,100%)}
+.titlehead{display:flex;align-items:center;gap:18px;margin-bottom:6px}
+.titlehead .huge{font-size:64px;line-height:1}
+.fgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px;margin-top:12px}
+.modal.title{background-image:linear-gradient(rgba(240,243,235,.90),rgba(236,240,231,.94)),var(--paper);
+  background-size:cover;background-position:center}
+.fgrid{grid-template-columns:repeat(auto-fill,minmax(258px,1fr))}
+.fcard{position:relative;display:flex;flex-direction:column;gap:7px;overflow:hidden;
+  border:1.5px solid var(--line);border-left:6px solid var(--c);border-radius:3px;
+  background:linear-gradient(118deg,color-mix(in srgb,var(--c) 17%,transparent) 0%,transparent 58%),var(--bg);
+  padding:9px 11px 10px;text-align:left;cursor:pointer;color:var(--ink);
+  transition:transform .14s,border-color .14s,box-shadow .14s}
+.fcard:hover{border-color:var(--ink);border-left-color:var(--c);transform:translateY(-2px);
+  box-shadow:0 7px 20px -8px var(--shadow)}
+.fcard .fhead{display:flex;gap:10px;align-items:flex-start}
+.fcard .lordshot{border-width:2px;box-shadow:0 2px 8px var(--shadow);flex:none}
+.fcard .fmeta{min-width:0;display:flex;flex-direction:column;gap:1px}
+.fcard .top{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.fcard .top b{font-size:27px;line-height:1.05}
+.fcard .fen{font-size:13px;color:var(--ink2)}
+.fcard .diff{font-size:11.5px;padding:1px 6px;border-radius:2px;border:1px solid currentColor;flex:none}
+.fcard .meta{font-size:12px;color:var(--ink2);margin-top:3px}
+.fcard .fcrew{display:flex;flex-wrap:wrap;gap:5px;align-items:flex-start}
+.fcard .fc{display:flex;flex-direction:column;align-items:center;gap:1px;width:32px}
+.fcard .fc i{font-style:normal;font-size:9.5px;color:var(--ink2);white-space:nowrap;
+  transform:scale(.92);transform-origin:top center}
+.fcard .fmore{align-self:center;font-size:12px;color:var(--ink2)}
+.port.r32{width:32px;height:38px}
+
+.scen{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.scbtn{display:flex;align-items:baseline;gap:8px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);padding:6px 14px;border-radius:3px;cursor:pointer}
+.scbtn .brush{font-size:24px}
+.scbtn small{color:var(--ink2)}
+.scbtn.on{border-color:var(--cinnabar);box-shadow:inset 0 -3px 0 var(--cinnabar)}
+.scblurb{margin:8px 0 0;max-width:70ch;color:var(--ink2)}
+
+
+/* ---------- classical dark shell ---------- */
+body{background:
+  radial-gradient(1200px 700px at 50% -8%, #221a12 0%, transparent 62%),
+  linear-gradient(#15110c,#120f0a);}
+header{background:linear-gradient(#241c13,#1a1510);border-bottom:0;
+  box-shadow:0 2px 0 var(--gold), 0 3px 0 #3a2d1c, 0 10px 22px -10px #000;position:relative;z-index:5}
+header::after{content:"";position:absolute;left:0;right:0;bottom:-11px;height:8px;
+  background-image:var(--fret);background-repeat:repeat-x;opacity:.55;pointer-events:none}
+.brand h1{letter-spacing:1px}
+.chop{box-shadow:0 2px 8px #000, inset 0 0 0 1px rgba(255,220,160,.25)}
+#left{border-right:1px solid var(--line)}
+svg#map{border:2px solid var(--line2);box-shadow:0 0 0 1px #0b0906, 0 14px 34px -14px #000}
+#logbox{background:linear-gradient(#1d1711,#191410);border-color:var(--line)}
+#factions{color:var(--ink2)}
+
+.btn{background:linear-gradient(#2b2217,#201a12);border-color:var(--line2);color:var(--ink);
+  box-shadow:inset 0 1px 0 rgba(255,225,170,.09), 0 2px 6px -2px #000}
+.btn:hover:not(:disabled){background:linear-gradient(#3a2e1e,#2a2217);border-color:var(--gold);color:var(--gold2)}
+.btn.seal{background:linear-gradient(#b8352a,#8d2419);border-color:#e0795f;color:#ffeede;
+  text-shadow:0 1px 2px rgba(0,0,0,.5)}
+.btn.seal:hover:not(:disabled){background:linear-gradient(#d04435,#a42c1e);border-color:var(--gold2);color:#fff}
+.langsw{border-color:var(--line2)}
+.langsw button{background:#201a12;color:var(--ink2)}
+.langsw button.on{background:linear-gradient(#c9a227,#9a7a16);color:#1a1409}
+
+/* ---------- right panel ---------- */
+#panel{background:
+  linear-gradient(180deg,rgba(40,31,20,.55),rgba(21,17,12,.9) 220px),
+  linear-gradient(#1a1510,#15110c);
+  border-left:1px solid var(--line2);position:relative}
+#panel::before{content:"";position:absolute;top:0;left:0;right:0;height:8px;
+  background-image:var(--fret);background-repeat:repeat-x;opacity:.5;pointer-events:none}
+#panel{padding-top:20px}
+/* city cartouche */
+.cityhead{position:relative;align-items:flex-start;gap:12px;padding:10px 12px 12px;margin-bottom:12px;
+  background:linear-gradient(150deg,var(--raise),#1d1711);
+  border:1px solid var(--line2);border-radius:3px;
+  box-shadow:inset 0 1px 0 rgba(255,225,170,.10), 0 6px 18px -10px #000}
+.cityhead::after{content:"";position:absolute;left:10px;right:10px;bottom:5px;height:8px;
+  background-image:var(--fret);background-repeat:repeat-x;opacity:.45}
+.cityhead .big{font-size:42px;color:var(--gold2);text-shadow:0 2px 10px rgba(0,0,0,.7)}
+.cityhead .who{color:var(--ink2)}
+.cityhead .swatch{box-shadow:0 0 0 2px #0e0b07, 0 0 10px -1px currentColor}
+
+h2.sec{border-bottom:0;position:relative;padding:0 0 9px;color:var(--gold2);letter-spacing:1px;font-size:16px}
+h2.sec::before{content:"◆";color:var(--cinnabar2);font-size:11px;margin-right:7px;vertical-align:2px}
+h2.sec::after{content:"";position:absolute;left:0;right:0;bottom:2px;height:1px;
+  background:linear-gradient(90deg,var(--gold) 0%,var(--line2) 42%,transparent 100%)}
+h2.sec small{color:var(--ink2)}
+
+.stats{gap:9px 16px;margin-bottom:14px}
+.stat .row{color:var(--ink2);font-size:12px}
+.stat .row b{color:var(--ink);font-size:15px}
+.meter{height:7px;background:#0f0c08;border:1px solid #352a1b;border-radius:2px;
+  box-shadow:inset 0 1px 2px #000}
+.meter i{background:linear-gradient(90deg,#6b5a2c,var(--gold));box-shadow:0 0 7px -1px rgba(201,162,39,.75)}
+
+.off{background:linear-gradient(140deg,#241d15,#1b1610);border-color:var(--line);
+  box-shadow:inset 0 1px 0 rgba(255,225,170,.06)}
+.off:hover{border-color:var(--line2)}
+.off.sel{border-color:var(--cinnabar2);box-shadow:inset 4px 0 0 var(--cinnabar2),0 0 14px -6px var(--cinnabar2)}
+.off .hdr b{color:var(--ink)}
+.port{border-color:#0e0b07;box-shadow:0 2px 7px -2px #000, 0 0 0 1px var(--line2)}
+.port.lordmark::after{border-color:var(--gold)}
+.sb .s i{background:#0f0c08;border:1px solid #342a1c}
+.sb .s.k0 u{background:linear-gradient(90deg,#3d6b57,#67b094)}
+.sb .s.k1 u{background:linear-gradient(90deg,#8d3326,#d9533f)}
+.sb .s.k2 u{background:linear-gradient(90deg,#375d7c,#6aa3cc)}
+.sb .s.k3 u{background:linear-gradient(90deg,#7a6120,#e0c161)}
+.off .info{background:#17120d;border-color:var(--line2);color:var(--ink2)}
+.off .info:hover{color:var(--gold2);border-color:var(--gold)}
+
+/* order tablets 木牌 */
+.cmds{gap:7px}
+.cmd{background:linear-gradient(#2e2517,#221b12);border:1px solid var(--line2);border-radius:3px;
+  box-shadow:inset 0 1px 0 rgba(255,225,170,.10), inset 0 -2px 6px rgba(0,0,0,.45), 0 3px 8px -4px #000;
+  padding:7px 9px}
+.cmd:hover:not(:disabled){background:linear-gradient(#3e3220,#2b2216);border-color:var(--gold)}
+.cmd .brush{color:var(--gold2);text-shadow:0 1px 3px rgba(0,0,0,.7)}
+.cmd .tx small{color:var(--ink2)}
+.cmd:disabled{opacity:.34}
+
+.clist th{color:var(--gold2);border-bottom-color:var(--line2)}
+.clist td{border-bottom-color:#2b2318}
+.clist tr:hover td{background:#241d14}
+.toggle{color:var(--ink2)}
+.hint{color:var(--ink2)}
+.rumor{color:var(--gold2)}
+.banner{background:linear-gradient(#2a2216,#1d1811);border-color:var(--gold)}
+.trait{background:#231c13;border-color:var(--line2)}
+.trait.hi{border-color:var(--cinnabar2);color:var(--cinnabar2)}
+.modal{background:linear-gradient(#1e1811,#171209);border-color:var(--line2);
+  box-shadow:0 26px 70px -16px #000, inset 0 1px 0 rgba(255,225,170,.08)}
+.modal h2{color:var(--gold2)}
+.side{background:linear-gradient(150deg,#241d15,#1a1510);border-color:var(--line)}
+.blog,.bar{background:#120f0a}
+.bar{border-color:#352a1b}
+.off.static{background:linear-gradient(140deg,#201a13,#1a1510)}
+.fcard{background:linear-gradient(118deg,color-mix(in srgb,var(--c) 26%,transparent) 0%,transparent 60%),
+  linear-gradient(#241d15,#1a1510)}
+.scbtn{background:linear-gradient(#2a2217,#1e1811);color:var(--ink)}
+.scbtn.on{border-color:var(--cinnabar2);box-shadow:inset 0 -3px 0 var(--cinnabar2)}
+.modal.title{background-image:linear-gradient(rgba(21,17,12,.88),rgba(16,13,9,.94)),var(--paper)}
+input[type=range]{accent-color:var(--gold)}
+/* ---------- hero art strips ---------- */
+.hero{position:relative;overflow:hidden;border:2px solid var(--ink);border-radius:4px;background:#121a18}
+.hero .img{position:absolute;inset:0;background-size:cover;background-position:center 58%;
+  animation:kb 46s ease-in-out infinite alternate;will-change:transform}
+.hero .scrim{position:absolute;inset:0;background:linear-gradient(180deg,rgba(10,16,14,.20) 0%,rgba(10,16,14,.10) 42%,rgba(10,16,14,.86) 100%)}
+.hero .cap{position:relative;display:flex;flex-direction:column;justify-content:flex-end;height:100%;padding:14px 18px;color:#f3efe4}
+@keyframes kb{from{transform:scale(1.02) translate3d(0,0,0)}to{transform:scale(1.13) translate3d(-1.5%,-2%,0)}}
+.hero.battle{height:168px;margin-bottom:12px}
+.hero.battle .cap h2{margin:0;font-size:25px;text-shadow:0 2px 14px rgba(0,0,0,.9)}
+.hero.battle .cap .sub{margin:3px 0 0;color:#cfd8cf;font-size:13px;text-shadow:0 1px 8px rgba(0,0,0,.9)}
+.hero.battle .terr{position:absolute;top:10px;right:14px;font-size:12px;letter-spacing:2px;color:#e8e1cf;
+  background:rgba(12,18,16,.6);border:1px solid rgba(240,235,220,.35);border-radius:2px;padding:2px 9px}
+.hero.title{height:290px;margin-bottom:14px}
+.hero.title .cap{align-items:flex-start;padding:18px 24px 20px}
+.hero.title .hz{font-size:74px;line-height:1;text-shadow:0 4px 30px rgba(0,0,0,.95),0 1px 3px rgba(0,0,0,.9);
+  animation:rise .9s cubic-bezier(.2,.7,.3,1) both}
+.hero.title .en{font-size:15px;color:#ddd8c6;margin-top:7px;max-width:62ch;text-shadow:0 2px 12px rgba(0,0,0,.95);
+  animation:rise .9s .16s cubic-bezier(.2,.7,.3,1) both}
+@keyframes rise{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+
+/* ---------- battle lighting ---------- */
+.hero.battle{height:200px}
+.hero .rays{position:absolute;inset:-25% -10%;pointer-events:none;mix-blend-mode:screen;opacity:.5;
+  background:repeating-conic-gradient(from 198deg at 22% -10%,
+    rgba(255,232,180,.30) 0deg 2.2deg, rgba(255,232,180,0) 2.2deg 9deg);
+  animation:rays 26s linear infinite}
+@keyframes rays{to{transform:rotate(7deg)}}
+.hero .smoke{position:absolute;inset:0;pointer-events:none;opacity:.6;
+  background:radial-gradient(60% 46% at 18% 104%,rgba(216,205,186,.5),transparent 70%),
+             radial-gradient(52% 40% at 72% 108%,rgba(190,178,158,.42),transparent 72%);
+  animation:smoke 19s ease-in-out infinite alternate}
+@keyframes smoke{to{transform:translate3d(5%,-5%,0) scale(1.18)}}
+.hero .emb{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.hero .emb i{position:absolute;bottom:-8px;width:3px;height:3px;border-radius:50%;
+  background:#ffcd7a;box-shadow:0 0 7px 2px rgba(255,170,60,.65);opacity:0;
+  animation:ember linear infinite}
+@keyframes ember{0%{opacity:0;transform:translateY(0) scale(.6)}
+  12%{opacity:.95}70%{opacity:.7}100%{opacity:0;transform:translateY(-190px) translateX(var(--dx)) scale(1.1)}}
+/* side panels react to the blow */
+.side{transition:box-shadow .25s, border-color .25s}
+.side.atk{box-shadow:0 0 0 2px var(--c), 0 0 26px -4px var(--c)}
+.side.hurt{box-shadow:0 0 0 2px var(--bad), 0 0 30px -6px var(--bad)}
+/* glossy bars */
+.bar{position:relative;overflow:hidden}
+.bar::after{content:"";position:absolute;inset:0;pointer-events:none;
+  background:linear-gradient(180deg,rgba(255,255,255,.42),rgba(255,255,255,.06) 48%,rgba(0,0,0,.12))}
+.bar i{position:relative}
+.bar i::after{content:"";position:absolute;inset:0;
+  background:linear-gradient(100deg,transparent 35%,rgba(255,255,255,.55) 50%,transparent 65%);
+  transform:translateX(-120%);animation:barshine 3.4s ease-in-out infinite}
+@keyframes barshine{0%,62%{transform:translateX(-120%)}92%,100%{transform:translateX(120%)}}
+/* the crew row */
+.side .crew{display:flex;gap:7px;align-items:flex-start;margin:8px 0 2px}
+.side .cm{display:flex;flex-direction:column;align-items:center;gap:2px;min-width:0}
+.side .cm b{font-size:13px;white-space:nowrap}
+.side .cm small{font-size:10px;color:var(--ink2);white-space:nowrap}
+/* losing the fight tints the room */
+.modal.bloodied::before{content:"";position:absolute;inset:0;pointer-events:none;border-radius:4px;
+  box-shadow:inset 0 0 70px -10px rgba(170,40,25,.55);animation:bleed 2.4s ease-in-out infinite}
+@keyframes bleed{50%{box-shadow:inset 0 0 100px -6px rgba(170,40,25,.75)}}
+.modal{position:relative}
+@media (prefers-reduced-motion: reduce){
+  .hero .rays,.hero .smoke,.hero .emb i,.bar i::after,.modal.bloodied::before{animation:none!important}
+  .hero .emb{display:none}
+}
+/* ---------- battle motion ---------- */
+@keyframes shake{10%,90%{transform:translateX(-2px)}20%,80%{transform:translateX(4px)}
+  30%,50%,70%{transform:translateX(-7px)}40%,60%{transform:translateX(7px)}}
+.side.hit{animation:shake .5s cubic-bezier(.36,.07,.19,.97)}
+.side{position:relative}
+.dmg{position:absolute;right:10px;top:40%;font-size:26px;font-weight:700;color:var(--bad);
+  text-shadow:0 2px 10px rgba(0,0,0,.6);pointer-events:none;animation:float 1.3s ease-out forwards}
+@keyframes float{0%{opacity:0;transform:translateY(8px) scale(.8)}
+  18%{opacity:1;transform:translateY(0) scale(1.1)}100%{opacity:0;transform:translateY(-42px) scale(1)}}
+.fx{position:fixed;inset:0;pointer-events:none;z-index:120}
+.fx.fire{background:radial-gradient(ellipse at 50% 70%,rgba(255,138,30,.85),rgba(190,40,10,.35) 45%,transparent 72%);
+  animation:fire .9s ease-out forwards}
+@keyframes fire{0%{opacity:0}12%{opacity:1}100%{opacity:0}}
+.fx.slash::after{content:"";position:absolute;top:-20%;left:-10%;width:130%;height:140%;
+  background:linear-gradient(104deg,transparent 46%,rgba(255,255,255,.96) 49.5%,rgba(255,240,200,.9) 50.5%,transparent 54%);
+  animation:slash .45s cubic-bezier(.2,.9,.3,1) forwards}
+@keyframes slash{from{transform:translateX(-62%) skewX(-6deg);opacity:0}
+  25%{opacity:1}to{transform:translateX(62%) skewX(-6deg);opacity:0}}
+/* ---------- map march ---------- */
+/* ---------- march sequence ---------- */
+svg.marching .city{opacity:.42;transition:opacity .3s}
+svg.marching .city.struck .zh,svg.marching .city.struck .en,svg.marching .city.struck .tr{opacity:0;transition:opacity .2s}
+svg.marching .road{opacity:.14;transition:opacity .3s}
+svg.marching .riverlabel,svg.marching .river{opacity:.3;transition:opacity .3s}
+svg .mfx{pointer-events:none}
+svg .m-halo{fill:none;stroke:var(--mc);stroke-width:13;stroke-linecap:round;opacity:0;
+  filter:blur(5px);animation:mhalo 1.9s ease-out forwards}
+@keyframes mhalo{10%{opacity:.30}72%{opacity:.30}100%{opacity:0}}
+svg .m-road{fill:none;stroke:var(--mc);stroke-width:2.5;stroke-linecap:round;opacity:.5;
+  stroke-dasharray:var(--len);stroke-dashoffset:var(--len);animation:mdraw .95s cubic-bezier(.3,.7,.3,1) forwards}
+@keyframes mdraw{to{stroke-dashoffset:0}}
+svg .m-col{fill:none;stroke:var(--mc);stroke-width:5.5;stroke-linecap:butt;
+  stroke-dasharray:9 13;opacity:0;animation:mcol 1.9s linear forwards}
+@keyframes mcol{8%{opacity:.95}70%{opacity:.95}100%{opacity:0;stroke-dashoffset:-176}}
+svg .m-dust{fill:#c6b495;opacity:0}
+svg .m-banner{opacity:0;animation:mfade .28s .12s forwards}
+@keyframes mfade{to{opacity:1}}
+svg .m-ring{fill:none;stroke:var(--mc);stroke-width:3;opacity:0;
+  animation:mring .85s 1.12s cubic-bezier(.1,.8,.3,1) forwards}
+svg .m-ring.two{stroke-width:2;animation-delay:1.26s}
+@keyframes mring{0%{opacity:.95;r:7}100%{opacity:0;r:40}}
+svg .m-flash{fill:#fff4dd;opacity:0;animation:mflash .5s 1.1s ease-out forwards}
+@keyframes mflash{0%{opacity:0;r:4}22%{opacity:.9;r:15}100%{opacity:0;r:22}}
+svg .m-hit{font-family:"Ma Shan Zheng","KaiTi",serif;font-size:40px;text-anchor:middle;
+  fill:var(--mc);paint-order:stroke;stroke:var(--land);stroke-width:8px;opacity:0;
+  animation:mhit .9s 1.16s cubic-bezier(.2,.9,.3,1) forwards;transform-box:fill-box;transform-origin:center}
+@keyframes mhit{0%{opacity:0;transform:scale(.4)}26%{opacity:1;transform:scale(1.12)}
+  70%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(1)}}
+@media (prefers-reduced-motion: reduce){
+  .hero .img,.hero.title .hz,.hero.title .en,.side.hit,.dmg,.fx.fire,.fx.slash::after,svg .mfx *{animation:none!important}
+  svg .mfx{display:none}
+  .fx{display:none}
+}
+/* battle */
+.bgrid{display:grid;grid-template-columns:1fr 70px 1fr;gap:10px;align-items:start}
+.side{border:1.5px solid var(--line);border-top:5px solid var(--c);padding:8px 10px;background:var(--bg);border-radius:3px}
+.side h3{margin:0;font-size:24px;line-height:1.1}
+.side .who{font-size:12px;color:var(--ink2)}
+.side .gen{font-size:13px;margin:4px 0}
+.side .lbl{display:flex;justify-content:space-between;font-size:12.5px;margin-top:6px}
+.bar{height:11px;background:var(--bg2);border:1px solid var(--line);border-radius:2px;overflow:hidden}
+.bar i{display:block;height:100%;transition:width .35s}
+.vs{text-align:center;padding-top:18px}
+.vs .brush{font-size:40px;color:var(--cinnabar);line-height:1}
+.vs small{display:block;font-size:12px;color:var(--ink2)}
+.blog{margin-top:10px;border:1.5px solid var(--line);background:var(--bg);height:170px;overflow:auto;padding:6px 10px;font-size:13.5px;border-radius:3px}
+.blog .h{font-weight:700;margin-top:6px}
+.blog .big{color:var(--cinnabar);font-weight:700}
+.tactics{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:10px}
+.tactics .cmd{justify-content:flex-start}
+.result{font-size:26px;text-align:center;margin:10px 0 0}
+.cap{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:6px 0;border-bottom:1px dotted var(--line)}
+
+@media (max-width:980px){
+  main{grid-template-columns:1fr}
+  #left{border-right:0;border-bottom:1px solid var(--line)}
+  .realm{margin-left:0}
+}
+@media (max-width:560px){
+  .bgrid{grid-template-columns:1fr}
+  .vs{padding-top:0}
+  .tactics{grid-template-columns:repeat(2,1fr)}
+  .stats{grid-template-columns:1fr}
+  .titlehead .huge{font-size:44px}
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="chop"><span>群</span><span>雄</span></div>
+  <div class="brand"><h1>乱世群雄</h1><p>Warlords of the Late Han</p></div>
+  <div class="date brush" id="date"></div>
+  <div class="realm" id="realm"></div>
+  <div style="display:flex;gap:6px">
+    <div class="langsw" id="langsw" role="group" aria-label="Language"></div>
+    <button class="btn" data-act="help" id="btnHelp">Rules</button>
+    <button class="btn" data-act="menu" id="btnMenu">Game</button>
+    <button class="btn seal" data-act="endturn" id="endbtn">End month</button>
+  </div>
+</header>
+<main>
+  <section id="left">
+    <div id="mapbox"><svg id="map" viewBox="0 0 1000 720" role="img" aria-label="Map of Han China"></svg></div>
+    <div id="factions"></div>
+    <div id="logbox"></div>
+  </section>
+  <aside id="panel"></aside>
+</main>
+<div id="modalroot"></div>
+
+<script>
+/* ============ DATA ============ */
+// id | 中文 | English | x | y | size (1-3)
+const CITY_DATA = `wuwei|武威|Wuwei|95|165|1
+anding|安定|Anding|215|185|1
+tianshui|天水|Tianshui|185|255|1
+changan|长安|Chang'an|300|280|3
+hanzhong|汉中|Hanzhong|250|375|2
+zitong|梓潼|Zitong|195|425|1
+chengdu|成都|Chengdu|130|480|3
+jiangzhou|江州|Jiangzhou|265|505|1
+jianning|建宁|Jianning|150|615|1
+shangyong|上庸|Shangyong|342|398|1
+luoyang|洛阳|Luoyang|430|270|2
+jinyang|晋阳|Jinyang|420|135|2
+shangdang|上党|Shangdang|500|100|1
+ye|邺|Ye|570|165|3
+ji|蓟|Ji|631|86|1
+beiping|北平|Beiping|725|65|2
+xiangping|襄平|Xiangping|890|55|1
+nanpi|南皮|Nanpi|700|165|2
+pingyuan|平原|Pingyuan|657|226|1
+beihai|北海|Beihai|805|240|1
+chenliu|陈留|Chenliu|558|244|2
+xuchang|许昌|Xuchang|534|348|2
+xiaopei|小沛|Xiaopei|665|298|1
+xiapi|下邳|Xiapi|740|335|2
+wan|宛|Wan|426|358|2
+runan|汝南|Runan|551|416|1
+shouchun|寿春|Shouchun|645|390|2
+lujiang|庐江|Lujiang|694|452|1
+xiangyang|襄阳|Xiangyang|432|466|3
+jiangling|江陵|Jiangling|370|545|2
+jiangxia|江夏|Jiangxia|544|504|1
+chaisang|柴桑|Chaisang|620|535|1
+changsha|长沙|Changsha|470|610|1
+wuling|武陵|Wuling|300|615|1
+lingling|零陵|Lingling|405|665|1
+guiyang|桂阳|Guiyang|530|670|1
+yuzhang|豫章|Yuzhang|700|590|1
+jianye|建业|Jianye|770|420|2
+wu|吴|Wu|850|485|2
+kuaiji|会稽|Kuaiji|810|590|1`.split('\n').map(l=>{const a=l.split('|');return [a[0],a[1],a[2],+a[3],+a[4],+a[5]];});
+const TOTAL = CITY_DATA.length;
+const EDGES = `wuwei-anding wuwei-tianshui anding-tianshui anding-changan tianshui-changan tianshui-hanzhong changan-hanzhong changan-luoyang changan-wan
+hanzhong-zitong zitong-chengdu hanzhong-shangyong shangyong-xiangyang shangyong-wan chengdu-jiangzhou chengdu-jianning jiangzhou-jianning jiangzhou-jiangling
+jianning-wuling wuling-jiangling wuling-lingling luoyang-jinyang luoyang-chenliu luoyang-xuchang luoyang-wan jinyang-shangdang jinyang-ye shangdang-ye shangdang-ji
+ji-beiping ji-nanpi beiping-xiangping beiping-nanpi ye-nanpi ye-chenliu ye-pingyuan nanpi-pingyuan pingyuan-beihai pingyuan-chenliu pingyuan-xiaopei beihai-xiapi
+chenliu-xuchang chenliu-xiaopei xiaopei-xiapi xiaopei-shouchun xiapi-jianye xuchang-wan xuchang-runan xuchang-shouchun runan-shouchun runan-jiangxia wan-xiangyang
+shouchun-lujiang shouchun-jianye lujiang-jianye lujiang-chaisang lujiang-jiangxia xiangyang-jiangling xiangyang-jiangxia jiangling-changsha jiangxia-changsha
+jiangxia-chaisang chaisang-yuzhang changsha-lingling changsha-guiyang lingling-guiyang guiyang-yuzhang yuzhang-kuaiji jianye-wu wu-kuaiji`
+  .split(/\s+/).map(e=>e.split('-'));
+const NB = {}; EDGES.forEach(([a,b])=>{(NB[a]=NB[a]||[]).push(b);(NB[b]=NB[b]||[]).push(a);});
+// Cities on the Great River. Attacking one without a fleet (fewer than 2 river cities) is a hard fight.
+// Factions listed as sailors know river warfare; others learn it once they hold 3 river cities.
+const SAILORS = ['sun','liu','yao','wang','biao','zhang'];
+const RIVER = ['jiangzhou','jiangling','jiangxia','chaisang','lujiang','jianye','wu'];
+
+// name | english | LEAD | WAR | INT | POL
+const OFFICERS = `曹操|Cao Cao|96|72|91|94
+夏侯惇|Xiahou Dun|89|90|58|70
+夏侯渊|Xiahou Yuan|90|88|54|44
+典韦|Dian Wei|56|95|35|29
+许褚|Xu Chu|65|96|36|20
+荀彧|Xun Yu|52|14|95|98
+荀攸|Xun You|70|26|96|83
+郭嘉|Guo Jia|40|15|98|80
+程昱|Cheng Yu|76|48|90|80
+曹仁|Cao Ren|88|84|62|55
+曹洪|Cao Hong|74|79|42|34
+乐进|Yue Jin|82|84|50|52
+李典|Li Dian|77|72|77|60
+于禁|Yu Jin|83|78|72|50
+徐晃|Xu Huang|88|90|74|48
+张辽|Zhang Liao|93|92|78|58
+张郃|Zhang He|90|86|69|57
+司马懿|Sima Yi|98|63|96|93
+贾诩|Jia Xu|86|48|97|85
+刘备|Liu Bei|75|73|74|78
+关羽|Guan Yu|95|97|75|62
+张飞|Zhang Fei|85|98|30|22
+赵云|Zhao Yun|91|96|76|65
+诸葛亮|Zhuge Liang|92|38|100|95
+孙乾|Sun Qian|35|32|70|75
+简雍|Jian Yong|33|42|70|73
+糜竺|Mi Zhu|26|30|70|82
+徐庶|Xu Shu|82|64|93|79
+庞统|Pang Tong|80|34|97|84
+马良|Ma Liang|40|30|88|85
+蒋琬|Jiang Wan|30|22|83|90
+刘琦|Liu Qi|40|35|64|60
+孙策|Sun Ce|92|94|69|70
+孙权|Sun Quan|76|67|80|89
+周瑜|Zhou Yu|97|71|96|86
+鲁肃|Lu Su|80|56|92|90
+程普|Cheng Pu|82|78|72|62
+黄盖|Huang Gai|83|83|65|55
+韩当|Han Dang|81|81|56|50
+甘宁|Gan Ning|86|94|76|18
+吕蒙|Lü Meng|91|81|89|78
+陆逊|Lu Xun|96|69|95|87
+周泰|Zhou Tai|75|91|42|30
+凌统|Ling Tong|76|88|51|44
+张昭|Zhang Zhao|5|20|90|97
+诸葛瑾|Zhuge Jin|60|34|80|86
+太史慈|Taishi Ci|82|93|66|50
+袁绍|Yuan Shao|81|70|72|74
+颜良|Yan Liang|79|93|42|32
+文丑|Wen Chou|78|94|25|33
+田丰|Tian Feng|74|25|93|85
+沮授|Ju Shou|80|41|91|82
+袁术|Yuan Shu|64|65|61|58
+纪灵|Ji Ling|77|85|48|39
+阎象|Yan Xiang|30|20|78|80
+张勋|Zhang Xun|69|67|45|42
+公孙瓒|Gongsun Zan|83|84|71|54
+严纲|Yan Gang|70|72|40|38
+田楷|Tian Kai|64|62|50|55
+公孙度|Gongsun Du|70|60|65|70
+公孙康|Gongsun Kang|72|68|55|60
+刘表|Liu Biao|52|45|72|83
+蔡瑁|Cai Mao|76|70|72|62
+蒯越|Kuai Yue|60|35|85|80
+文聘|Wen Pin|82|83|57|60
+黄祖|Huang Zu|72|65|50|40
+黄忠|Huang Zhong|86|95|60|52
+魏延|Wei Yan|84|92|50|40
+刘璋|Liu Zhang|30|27|49|58
+法正|Fa Zheng|76|48|94|80
+黄权|Huang Quan|76|55|85|83
+张任|Zhang Ren|87|84|76|50
+严颜|Yan Yan|78|81|67|60
+张松|Zhang Song|30|20|89|81
+李严|Li Yan|84|83|78|80
+孟达|Meng Da|76|72|72|58
+张鲁|Zhang Lu|72|40|76|79
+阎圃|Yan Pu|37|22|77|81
+杨昂|Yang Ang|66|69|34|29
+李傕|Li Jue|75|76|30|12
+张济|Zhang Ji|72|70|47|34
+郭汜|Guo Si|72|75|28|15
+樊稠|Fan Chou|68|74|26|18
+马腾|Ma Teng|82|80|49|59
+韩遂|Han Sui|83|71|70|64
+马超|Ma Chao|88|97|44|26
+庞德|Pang De|80|94|70|44
+马岱|Ma Dai|77|84|48|40
+姜维|Jiang Wei|90|89|90|67
+刘繇|Liu Yao|55|49|59|61
+张英|Zhang Ying|60|60|40|35
+吕布|Lü Bu|94|100|26|13
+陈宫|Chen Gong|81|55|89|80
+高顺|Gao Shun|85|87|46|42
+孔融|Kong Rong|36|24|71|76
+武安国|Wu Anguo|60|80|20|18
+王朗|Wang Lang|53|40|74|80
+虞翻|Yu Fan|30|35|84|72
+韩玄|Han Xuan|30|25|30|35
+刘度|Liu Du|32|28|40|45
+邢道荣|Xing Daorong|55|76|18|16
+赵范|Zhao Fan|34|32|42|40
+陈应|Chen Ying|50|66|30|24
+金旋|Jin Xuan|35|36|38|34
+巩志|Gong Zhi|30|30|60|55`.split('\n').map(l=>{const a=l.split('|');return {zh:a[0],en:a[1],lead:+a[2],war:+a[3],int:+a[4],pol:+a[5]};});
+
+const SCENARIOS = {
+  s194: {
+    year:194, month:1, zh:'群雄割据', en:'Warlords Rise', era:'194 AD',
+    blurb:'Dong Zhuo is dead and the Han court is a puppet. Warlords scramble for land across a shattered empire.',
+    intro:'194 AD. The Han court is powerless and the realm is carved up by warlords.',
+    factions:{cao:['曹操','#2f63b0'], liu:['刘备','#3d8b3d'], sun:['孙策','#c43a2a'], yuans:['袁绍','#d1a526'],
+      yuanh:['袁术','#8d5a2b'], gong:['公孙瓒','#7b8ea3'], biao:['刘表','#2b958d'], zhang:['刘璋','#8a6fb8'],
+      lu:['张鲁','#c06aa6'], li:['李傕','#5e3a66'], ma:['马腾','#dd7d2a'], yao:['刘繇','#88a64a'],
+      bu:['吕布','#8a1f45'], kong:['孔融','#a8977a'], wang:['王朗','#4d7a60'], du:['公孙度','#5f8fa0']},
+    owners:`wuwei:ma anding:ma tianshui:ma changan:li luoyang:li hanzhong:lu zitong:zhang chengdu:zhang jiangzhou:zhang
+      jinyang:bu ye:yuans nanpi:yuans pingyuan:yuans ji:gong beiping:gong xiangping:du beihai:kong chenliu:cao xuchang:cao
+      xiaopei:liu xiapi:liu wan:yuanh runan:yuanh shouchun:yuanh xiangyang:biao jiangling:biao wuling:biao jiangxia:biao
+      changsha:biao chaisang:yao jianye:yao wu:sun kuaiji:wang`,
+    troops:{},
+    offs:`cao@chenliu:曹操 夏侯惇 典韦 许褚 乐进
+      cao@xuchang:荀彧 曹仁 夏侯渊 郭嘉 程昱 曹洪
+      liu@xiapi:刘备 关羽 孙乾 糜竺
+      liu@xiaopei:张飞 简雍
+      sun@wu:孙策 周瑜 程普 黄盖 韩当
+      yuans@ye:袁绍 颜良 田丰 张郃
+      yuans@nanpi:文丑
+      yuans@pingyuan:沮授
+      yuanh@shouchun:袁术 纪灵
+      yuanh@wan:张勋
+      yuanh@runan:阎象
+      gong@beiping:公孙瓒 田楷
+      gong@ji:严纲
+      du@xiangping:公孙度 公孙康
+      biao@xiangyang:刘表 蔡瑁 蒯越
+      biao@jiangling:文聘
+      biao@jiangxia:黄祖
+      biao@changsha:黄忠
+      zhang@chengdu:刘璋 法正
+      zhang@zitong:黄权
+      zhang@jiangzhou:张任 严颜
+      lu@hanzhong:张鲁 阎圃 杨昂
+      li@changan:李傕 张济 贾诩
+      li@luoyang:郭汜 樊稠
+      ma@wuwei:马腾
+      ma@anding:韩遂
+      ma@tianshui:马超 庞德 马岱
+      yao@jianye:刘繇 太史慈
+      yao@chaisang:张英
+      bu@jinyang:吕布 陈宫 张辽 高顺
+      kong@beihai:孔融 武安国
+      wang@kuaiji:王朗 虞翻`,
+    free:`xiangyang:诸葛亮 马良; jiangling:庞统; wan:徐庶; beiping:赵云; luoyang:司马懿 徐晃 荀攸; tianshui:姜维;
+      wu:陆逊 吕蒙; jianye:张昭; jiangzhou:甘宁; changsha:魏延; shouchun:鲁肃; kuaiji:周泰; chenliu:李典; xuchang:于禁;
+      chengdu:张松; lingling:蒋琬 邢道荣; jianning:李严; yuzhang:凌统; lujiang:诸葛瑾; shangyong:孟达`
+  },
+  s208: {
+    year:208, month:10, zh:'赤壁之战', en:'Red Cliffs', era:'208 AD',
+    blurb:'Cao Cao has taken Jingzhou and sails down the Yangtze. Liu Bei and Sun Quan must stand together, or fall one by one.',
+    intro:'Winter, 208 AD. Cao Cao\'s grand fleet gathers at Jiangling. Liu Bei has fled to Jiangxia, and Wu must choose between surrender and war.',
+    factions:{cao:['曹操','#2f63b0'], liu:['刘备','#3d8b3d'], sun:['孙权','#c43a2a'], zhang:['刘璋','#8a6fb8'],
+      lu:['张鲁','#c06aa6'], ma:['马超','#dd7d2a'], kang:['公孙康','#5f8fa0'], han:['韩玄','#a8977a'],
+      ldu:['刘度','#88a64a'], zfan:['赵范','#8d5a2b'], jin:['金旋','#5e3a66']},
+    owners:`changan:cao luoyang:cao jinyang:cao shangdang:cao ye:cao ji:cao beiping:cao nanpi:cao pingyuan:cao beihai:cao
+      chenliu:cao xuchang:cao xiaopei:cao xiapi:cao runan:cao wan:cao shouchun:cao xiangyang:cao jiangling:cao shangyong:cao
+      jiangxia:liu jianye:sun wu:sun kuaiji:sun yuzhang:sun chaisang:sun lujiang:sun
+      chengdu:zhang zitong:zhang jiangzhou:zhang jianning:zhang hanzhong:lu wuwei:ma anding:ma tianshui:ma
+      xiangping:kang changsha:han lingling:ldu guiyang:zfan wuling:jin`,
+    troops:{jiangling:48000, xiangyang:26000, shouchun:20000, jiangxia:16000, chaisang:30000, ye:20000, xuchang:18000},
+    offs:`cao@jiangling:曹操 曹仁 许褚 程昱 蔡瑁
+      cao@xiangyang:文聘 蒯越 乐进 徐庶
+      cao@xuchang:荀彧 荀攸
+      cao@changan:夏侯渊 贾诩
+      cao@luoyang:夏侯惇
+      cao@ye:司马懿 张郃
+      cao@shouchun:张辽 李典
+      cao@runan:于禁
+      cao@wan:曹洪
+      cao@jinyang:徐晃
+      liu@jiangxia:刘备 关羽 张飞 赵云 诸葛亮 孙乾 简雍 糜竺 刘琦
+      sun@chaisang:孙权 周瑜 鲁肃 黄盖 甘宁 吕蒙 诸葛瑾
+      sun@wu:张昭 陆逊
+      sun@jianye:程普 韩当
+      sun@lujiang:周泰
+      sun@yuzhang:凌统
+      sun@kuaiji:虞翻
+      zhang@chengdu:刘璋 黄权 张松 法正
+      zhang@zitong:张任
+      zhang@jiangzhou:严颜 孟达
+      zhang@jianning:李严
+      lu@hanzhong:张鲁 阎圃 杨昂
+      ma@tianshui:马超 庞德 马岱
+      ma@wuwei:韩遂
+      kang@xiangping:公孙康
+      han@changsha:韩玄 黄忠 魏延
+      ldu@lingling:刘度 邢道荣
+      zfan@guiyang:赵范 陈应
+      jin@wuling:金旋 巩志`,
+    free:`jiangling:庞统; wuling:马良; lingling:蒋琬; tianshui:姜维`
+  }
+};
+
+const CMDS = [
+  {k:'farm', zh:'开垦', en:'Farm', cost:50, tz:'农业↑，七月收粮更多（政）', tip:'Farming +, more grain each July (POL)'},
+  {k:'comm', zh:'商业', en:'Trade', cost:50, tz:'商业↑，每月金收更多（政）', tip:'Commerce +, more gold each month (POL)'},
+  {k:'wall', zh:'筑城', en:'Fortify', cost:50, tz:'防御↑，城墙减伤（武）', tip:'Defense +, walls blunt attacks (WAR)'},
+  {k:'order', zh:'治安', en:'Patrol', cost:30, tz:'治安↑，提升全部收入（政）', tip:'Public order +, boosts all income (POL)'},
+  {k:'draft', zh:'征兵', en:'Draft', cost:100, tz:'招募士兵，治安下降（统）', tip:'Raise troops, lowers order (LEAD)'},
+  {k:'drill', zh:'训练', en:'Drill', cost:0, tz:'训练↑，战力更强（统）', tip:'Training +, troops fight harder (LEAD)'},
+  {k:'search', zh:'搜索', en:'Search', cost:0, tz:'寻访在野贤才或财宝（智）', tip:'Seek hidden talent or treasure (INT)'},
+  {k:'move', zh:'移动', en:'Move', cost:0, tz:'将所选武将移往邻城', tip:'Send selected officers to a nearby city'},
+  {k:'ship', zh:'输送', en:'Transport', cost:0, tz:'向邻城输送金、粮、兵', tip:'Send gold, grain or troops nearby'},
+  {k:'attack', zh:'出征', en:'March', cost:0, tz:'最多三员武将攻打邻城', tip:'Up to 3 officers attack a neighbour'}
+];
+const TACT = {
+  charge:{zh:'突击',en:'Charge',tz:'重创敌军，自身亦损',tip:'Heavy damage, but you take more (WAR)'},
+  volley:{zh:'齐射',en:'Volley',tz:'稳定输出，略有掩护',tip:'Steady damage, some cover'},
+  fire:{zh:'火计',en:'Fire attack',tz:'以智力赌一把',tip:'Gamble on your INT'},
+  hold:{zh:'坚守',en:'Hold',tz:'大幅减伤，回复士气',tip:'Take far less damage, regain morale'},
+  duel:{zh:'单挑',en:'Duel',tz:'猛将对决，每战一次',tip:'Best warriors fight, once per battle'},
+  retreat:{zh:'撤退',en:'Retreat',tz:'撤军，保全大部',tip:'Withdraw with most survivors'}
+};
+const TAKEN = {charge:1.2, volley:0.9, fire:1.1, hold:0.55, duel:1, retreat:1};
+const SAVE_KEY = 'luanshi_qunxiong_save_v2';
+
+/* ============ HELPERS ============ */
+const $ = s=>document.querySelector(s);
+const rnd = (a,b)=>a+Math.random()*(b-a);
+const ri = (a,b)=>Math.floor(rnd(a,b+1));
+const clamp = (v,a,b)=>Math.max(a,Math.min(b,v));
+const pick = arr=>arr[Math.floor(Math.random()*arr.length)];
+const sleep = ms=>new Promise(r=>setTimeout(r,ms));
+const fmt = n=>Math.round(n).toLocaleString('en-US');
+const kfmt = n=>n>=1000?(n/1000).toFixed(n>=10000?0:1)+'k':String(Math.round(n));
+const shuffle = a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
+const esc = s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+let S = null;
+const UI = {sel:null, selOff:new Set(), mode:null, busy:false};
+
+const C = id=>S.cities[id];
+const O = id=>S.offs[id];
+const allCities = ()=>Object.values(S.cities);
+const cityList = f=>allCities().filter(c=>c.owner===f);
+const facOffs = f=>S.offs.filter(o=>!o.gone && o.f===f);
+const officersIn = cid=>S.offs.filter(o=>!o.gone && o.city===cid);
+const fn = f=>f?S.fac[f].name:'守军';
+const fen = f=>f?S.fac[f].en:'Garrison';
+const fcol = f=>f?S.fac[f].color:'#8c8c84';
+const isFront = (cid,f)=>NB[cid].some(n=>C(n).owner!==f);
+
+function log(m, cls=''){
+  S.log.unshift({t:`${S.year}.${S.month}`, m, cls});
+  if(S.log.length>80) S.log.length=80;
+}
+
+/* ============ SETUP ============ */
+function parseScenario(key){
+  const sc = SCENARIOS[key];
+  const owners = {};
+  sc.owners.trim().split(/\s+/).forEach(p=>{const [c,f]=p.split(':'); owners[c]=f;});
+  const place = {}; // officer name -> [faction, city]
+  sc.offs.trim().split('\n').forEach(line=>{
+    const [head,names]=line.trim().split(':'); const [f,c]=head.split('@');
+    names.trim().split(/\s+/).forEach(n=>place[n]=[f,c]);
+  });
+  sc.free.split(';').forEach(part=>{
+    if(!part.trim()) return;
+    const [c,names]=part.trim().split(':');
+    names.trim().split(/\s+/).forEach(n=>{ if(!place[n]) place[n]=[null,c]; });
+  });
+  return {sc, owners, place};
+}
+
+function newGame(fid, key){
+  const {sc, owners, place} = parseScenario(key);
+  S = {scenario:key, start:{y:sc.year,m:sc.month}, year:sc.year, month:sc.month, player:fid, cities:{}, offs:[], fac:{}, log:[], auto:{}, over:false};
+  for(const [id,zh,en,x,y,size] of CITY_DATA){
+    const owner = owners[id]||null;
+    S.cities[id] = {id,zh,en,x,y,owner,size,
+      troops: sc.troops[id] || (owner ? size*3500+ri(0,1500) : ri(1500,3000)),
+      train:ri(40,62), gold:300+size*250, food:6000+size*4000,
+      agri:150+size*120+ri(0,80), comm:150+size*110+ri(0,80), def:150+size*130, order:ri(55,75)};
+    if(sc.troops[id]) { S.cities[id].train = ri(65,80); S.cities[id].food += 10000; }
+  }
+  OFFICERS.forEach(o=>{
+    const pl = place[o.zh]; if(!pl) return;
+    S.offs.push({id:S.offs.length, ...o, f:pl[0], city:pl[1], acted:false, ruler:false, found:false, gone:false});
+  });
+  for(const k in sc.factions){
+    const [name,color] = sc.factions[k];
+    const r = S.offs.find(o=>o.zh===name);
+    r.ruler = true;
+    S.fac[k] = {name, en:r.en, color, ruler:r.id, dead:false};
+  }
+  cityList(fid).forEach(c=>{c.gold+=300;});
+  log(`${sc.intro} You lead the house of ${S.fac[fid].name} (${S.fac[fid].en}).`,'war');
+  UI.sel = O(S.fac[fid].ruler).city; UI.selOff.clear(); UI.mode=null; UI.busy=false;
+  closeModal(); render(); save();
+}
+
+function elapsed(){ return (S.year-S.start.y)*12 + S.month - S.start.m; }
+
+function factionInfo(key){
+  const {sc, owners, place} = parseScenario(key);
+  return Object.keys(sc.factions).map(f=>{
+    const cities = CITY_DATA.filter(c=>owners[c[0]]===f);
+    const offs = OFFICERS.filter(o=>place[o.zh] && place[o.zh][0]===f).map(o=>({...o, f}));
+    const q = offs.reduce((s,o)=>s+o.lead+o.war+o.int+o.pol,0)/Math.max(1,offs.length);
+    const troops = cities.reduce((s,c)=>s+(sc.troops[c[0]]||c[5]*4000),0);
+    const score = cities.reduce((s,c)=>s+c[5],0)*3 + troops/5000 + offs.length*0.8 + q/50;
+    return {f, zh:sc.factions[f][0], en:offs.find(o=>o.zh===sc.factions[f][0]).en, color:sc.factions[f][1], cities, offs, score};
+  }).sort((a,b)=>b.score-a.score);
+}
+
+/* ============ ECONOMY / DOMESTIC ============ */
+function addTroops(c, n, train){
+  if(n<=0) return;
+  const tot = c.troops+n;
+  c.train = Math.round((c.train*c.troops + train*n)/tot);
+  c.troops = Math.min(60000, tot);
+}
+
+function domestic(c,o,k){
+  const cost = {farm:50,comm:50,wall:50,order:30,draft:100}[k]||0;
+  if(c.gold<cost) return null;
+  if(k==='draft' && c.troops>=60000) return `${c.zh} cannot hold more troops.`;
+  c.gold -= cost; o.acted = true;
+  let v;
+  switch(k){
+    case 'farm': v=Math.round(6+o.pol/7+rnd(0,4)); c.agri=Math.min(999,c.agri+v); return `${o.zh} cleared new fields at ${c.zh}. Farming +${v}.`;
+    case 'comm': v=Math.round(6+o.pol/7+rnd(0,4)); c.comm=Math.min(999,c.comm+v); return `${o.zh} opened markets in ${c.zh}. Commerce +${v}.`;
+    case 'wall': v=Math.round(6+o.war/7+rnd(0,4)); c.def=Math.min(999,c.def+v); return `${o.zh} repaired the walls of ${c.zh}. Defense +${v}.`;
+    case 'order': v=Math.round(3+o.pol/12+rnd(0,2)); c.order=Math.min(100,c.order+v); return `${o.zh} patrolled ${c.zh}. Order +${v}.`;
+    case 'draft': {
+      v=Math.min(Math.round(400+o.lead*8+rnd(0,200)), 60000-c.troops);
+      addTroops(c,v,30); c.order=Math.max(0,c.order-3);
+      return `${o.zh} raised ${fmt(v)} recruits in ${c.zh}.`;
+    }
+    case 'drill': v=Math.round(3+o.lead/12+rnd(0,2)); c.train=Math.min(100,c.train+v); return `${o.zh} drilled the troops of ${c.zh}. Training +${v}.`;
+    case 'search': return search(c,o);
+  }
+  return null;
+}
+
+function search(c,o){
+  const free = S.offs.filter(x=>x.f===null && !x.gone && x.city===c.id);
+  if(free.length && Math.random() < 0.35+o.int/250){
+    const t = pick(free);
+    if(Math.random() < 0.35+o.pol/300+(t.found?0.12:0)){
+      t.f = o.f; t.acted = true; t.found = false;
+      return {m:`${o.zh} sought out ${t.zh} (${t.en}), who agreed to serve ${fn(o.f)}!`, cls:'good', big:true};
+    }
+    t.found = true;
+    return `${o.zh} met ${t.zh} (${t.en}) in ${c.zh}, but was politely turned away.`;
+  }
+  if(Math.random()<0.3){ const g=ri(60,220); c.gold+=g; return `${o.zh} uncovered a hidden cache of ${g} gold in ${c.zh}.`; }
+  return `${o.zh} searched ${c.zh} but found no one of note.`;
+}
+
+function aiDomestic(c,f,quiet=true){
+  const offs = officersIn(c.id).filter(o=>o.f===f && !o.acted);
+  const front = isFront(c.id,f);
+  const want = front ? Math.min(40000, 12000 + c.size*4000 + (S.year-194)*1500) : 4000;
+  for(const o of offs){
+    let k;
+    if(c.order<45) k='order';
+    else if(c.troops<want && c.gold>=160 && c.food > (c.troops+1000)/40*6) k='draft';
+    else if(front && c.train<80) k='drill';
+    else if(Math.random()<0.12) k='search';
+    else { const r=Math.random(); k = r<0.4?'comm': r<0.75?'farm': front?'wall':'comm'; }
+    let m = domestic(c,o,k);
+    if(m===null) m = domestic(c,o,c.train<100?'drill':'search');
+    if(m && typeof m==='object' && m.big) log(m.m, f===S.player?'good':'');
+    else if(m && !quiet) log(typeof m==='string'?m:m.m);
+  }
+}
+
+function nextMonth(){
+  S.month++;
+  if(S.month>12){S.month=1;S.year++;}
+  for(const c of allCities()){
+    const mult = 0.5 + c.order/200;
+    c.gold = Math.min(99999, c.gold + Math.round((c.comm*0.25+15)*mult));
+    c.food -= Math.round(c.troops/40);
+    if(S.month===7) c.food += Math.round(c.agri*12*mult);
+    if(c.food<0){
+      const lost = Math.round(c.troops*0.12);
+      c.troops -= lost; c.food = 0; c.order = Math.max(0,c.order-5);
+      if(c.owner===S.player) log(`Grain has run out in ${c.zh}! ${fmt(lost)} soldiers deserted.`,'bad');
+    }
+    c.food = Math.min(999999,c.food);
+    if(c.order>85 && Math.random()<0.3) c.order--;
+    if(c.order<50 && Math.random()<0.3) c.order++;
+    if(!c.owner){ c.troops = Math.min(c.troops+200, 3000); }
+  }
+  if(S.month===7) log('The autumn harvest is gathered in every city.','good');
+  if(Math.random()<0.18) randomEvent();
+  S.offs.forEach(o=>o.acted=false);
+}
+
+function randomEvent(){
+  const c = pick(allCities());
+  const mine = c.owner===S.player;
+  const r = Math.random();
+  if(r<0.25){ c.agri=Math.round(c.agri*0.85); c.food=Math.round(c.food*0.8); log(`Locusts swarm over ${c.zh}. Fields and granaries suffer.`, mine?'bad':''); }
+  else if(r<0.45){ c.def=Math.round(c.def*0.88); c.agri=Math.round(c.agri*0.9); log(`The river floods near ${c.zh}, damaging walls and farms.`, mine?'bad':''); }
+  else if(r<0.7){ c.food+=2500; log(`A bumper crop fills the granaries of ${c.zh}.`, mine?'good':''); }
+  else if(r<0.9){ c.gold+=300; log(`Merchant caravans bring wealth to ${c.zh}.`, mine?'good':''); }
+  else { c.order=Math.max(0,c.order-15); log(`Yellow Turban remnants stir unrest in ${c.zh}.`, mine?'bad':''); }
+}
+
+/* ============ BATTLE ============ */
+function strength(troops, lead, train, def=0){ return troops*(0.4+lead/100)*(0.6+train/250)*(1+def/1500); }
+
+function mkSide(fid, offs, troops, train, city){
+  const L = offs.length ? offs : [{zh:'守军',en:'Garrison',lead:30,war:30,int:30,pol:30,fake:true}];
+  const lead = Math.max(...L.map(o=>o.lead)) + (L.length-1)*2;
+  return {fid, offs:L, troops, max:Math.max(troops,1), morale:city?92:100, train,
+    lead, war:Math.max(...L.map(o=>o.war)), int:Math.max(...L.map(o=>o.int)),
+    def:city?city.def:0, duel:false};
+}
+const base = s=>s.troops*(0.4+s.lead/100)*(0.6+s.train/250)*(0.5+s.morale/200)*0.08;
+const fireChance = (me,opp)=>clamp(0.3+(me.int-opp.int)/80+(me.fireBonus||0),0.08,0.95);
+const landlubber = (f,to)=>RIVER.includes(to) && f && !SAILORS.includes(f) && cityList(f).filter(c=>RIVER.includes(c.id)).length<3;
+
+function tacMult(t,me,opp,L){
+  switch(t){
+    case 'charge': return 1.3*(0.8+me.war/250);
+    case 'volley': return 0.95;
+    case 'hold': me.morale=Math.min(100,me.morale+5); return 0.4;
+    case 'fire':
+      if(Math.random()<fireChance(me,opp)){ opp.morale-=10; L.push({m:`🔥 ${fn(me.fid)}'s fire attack sets the enemy ablaze!`}); return 2.1; }
+      me.morale-=4; L.push({m:`${fn(me.fid)}'s fire attack fizzles out.`}); return 0.15;
+  }
+  return 1;
+}
+
+function doDuel(ch,op){
+  const L=[];
+  const a = [...ch.offs].sort((x,y)=>y.war-x.war)[0];
+  const d = [...op.offs].sort((x,y)=>y.war-x.war)[0];
+  if(d.fake){
+    ch.morale=Math.min(100,ch.morale+10); op.morale-=15;
+    L.push({m:`${a.zh} rides before the walls and calls for a champion. No one dares answer.`}); return L;
+  }
+  if(op.fid!==S.player && d.war < a.war-12 && Math.random()<0.6){
+    ch.morale=Math.min(100,ch.morale+8); op.morale-=12;
+    L.push({m:`${a.zh} challenges ${d.zh}, who refuses. The enemy ranks waver.`}); return L;
+  }
+  const p = clamp(0.5+(a.war-d.war)/30,0.05,0.95);
+  const win = Math.random()<p;
+  const [w,l,ws,ls] = win?[a,d,ch,op]:[d,a,op,ch];
+  ws.morale=Math.min(100,ws.morale+20); ls.morale-=30;
+  ls.troops -= Math.round(ls.troops*0.05);
+  L.push({m:`⚔ ${a.zh} (${a.war}) duels ${d.zh} (${d.war}). After ${ri(3,40)} bouts, ${w.zh} drives ${l.zh} from the field!`, big:true});
+  return L;
+}
+
+function doRound(b,tA,tD){
+  const A=b.A, D=b.D, L=[];
+  b.round++;
+  L.push({h:true, m:`Round ${b.round}: ${fn(A.fid)} ${TACT[tA].en.toLowerCase()}, ${fn(D.fid)} ${TACT[tD].en.toLowerCase()}`});
+  if(tA==='retreat'){ b.over=true; b.winner='D'; b.retreat='A'; L.push({m:`${fn(A.fid)} sounds the retreat.`,big:true}); return L; }
+  if(tD==='retreat'){ b.over=true; b.winner='A'; b.retreat='D'; L.push({m:`${fn(D.fid)} abandons the walls.`,big:true}); return L; }
+  if(tA==='duel'||tD==='duel'){
+    if(tA==='duel') A.duel=true;
+    if(tD==='duel') D.duel=true;
+    L.push(...(tA==='duel'?doDuel(A,D):doDuel(D,A)));
+  } else {
+    const mA=tacMult(tA,A,D,L), mD=tacMult(tD,D,A,L);
+    const a0=A.troops, d0=D.troops;
+    let toD = base(A)*mA*TAKEN[tD]*(1-D.def/2000)*rnd(.85,1.15);
+    let toA = base(D)*mD*TAKEN[tA]*rnd(.85,1.15);
+    toD=Math.round(Math.min(toD,d0)); toA=Math.round(Math.min(toA,a0));
+    D.troops-=toD; A.troops-=toA;
+    D.morale -= toD/Math.max(d0,1)*110;
+    A.morale -= toA/Math.max(a0,1)*110;
+    L.push({m:`${fn(A.fid)} loses ${fmt(toA)}. ${fn(D.fid)} loses ${fmt(toD)}.`});
+  }
+  A.morale=clamp(A.morale,0,100); D.morale=clamp(D.morale,0,100);
+  A.troops=Math.max(0,A.troops); D.troops=Math.max(0,D.troops);
+  const aDown = A.troops<=0||A.morale<=0, dDown = D.troops<=0||D.morale<=0;
+  if(aDown||dDown){
+    b.over=true;
+    b.winner = (aDown&&dDown) ? (A.troops>D.troops?'A':'D') : (aDown?'D':'A');
+    L.push({m: b.winner==='A' ? `${fn(D.fid)}'s defense collapses!` : `${fn(A.fid)}'s army is routed!`, big:true});
+  } else if(b.round>=12){
+    b.over=true; b.winner='D'; b.retreat='A';
+    L.push({m:`Supplies run short. ${fn(A.fid)} must withdraw.`, big:true});
+  }
+  return L;
+}
+
+function aiTactic(me,opp,isDef){
+  if(!me.duel && me.war-opp.war>=6 && Math.random()<0.5) return 'duel';
+  if(!isDef && me.morale<30 && me.troops<opp.troops*0.5 && Math.random()<0.6) return 'retreat';
+  if(fireChance(me,opp)>0.6 && Math.random()<0.55) return 'fire';
+  if(isDef && me.troops<opp.troops*0.7) return Math.random()<0.55?'hold':'volley';
+  const r=Math.random();
+  return r<0.45?'charge': r<0.8?'volley':'hold';
+}
+
+async function fight(attF, from, offs, troops, to){
+  const city=C(to), src=C(from);
+  const defOffs = officersIn(to).filter(o=>o.f===city.owner && city.owner)
+    .sort((a,b)=>(b.lead+b.war)-(a.lead+a.war)).slice(0,3);
+  const b = {A:mkSide(attF,offs,troops,src.train,null), D:mkSide(city.owner,defOffs,city.troops,city.train,city),
+             round:0, over:false, winner:null, retreat:null, log:[]};
+  const title = `${fn(attF)} marches from ${src.zh} on ${city.zh}`;
+  b.log.push({m:`The armies face each other. ${fn(attF)} brings ${fmt(troops)} troops; ${fn(city.owner)} holds ${fmt(city.troops)}.`});
+  if(landlubber(attF,to)){
+    b.A.train=Math.max(10,b.A.train-15); b.D.fireBonus=0.15;
+    b.log.push({m:`River battle: ${fn(attF)}'s northern troops are unused to fighting on water. Training falls, and the defenders' fire attacks are far more dangerous.`, big:true});
+  }
+  if(b.D.troops<=0){ b.over=true; b.winner='A'; b.log.push({m:`${city.zh} has no soldiers to defend it.`,big:true}); }
+  const involved = attF===S.player || city.owner===S.player;
+  if(involved){
+    if(attF!==S.player){
+      log(`⚔ ${fn(attF)} attacks your city of ${city.zh}!`,'bad');
+      await marchFX(from,to,fcol(attF));
+    }
+    await interactiveBattle(b, title, to);
+  } else {
+    while(!b.over) b.log.push(...doRound(b, aiTactic(b.A,b.D,false), aiTactic(b.D,b.A,true)));
+  }
+  await resolveBattle(b, from, to, offs);
+}
+
+async function resolveBattle(b, from, to, offs){
+  const city=C(to), src=C(from);
+  const aF=b.A.fid, dF=b.D.fid;
+  const pl = S.player;
+  if(b.winner==='A'){
+    const defenders = officersIn(to).filter(o=>o.f===dF && dF);
+    const escape = NB[to].filter(n=>C(n).owner===dF && dF);
+    const captured = [];
+    if(b.retreat==='D' && escape.length){
+      const e = escape.sort((x,y)=>C(y).troops-C(x).troops)[0];
+      addTroops(C(e), Math.round(b.D.troops*0.9), city.train);
+      defenders.forEach(o=>{o.city=e;});
+    } else {
+      defenders.forEach(o=>{
+        if(escape.length && Math.random()<(o.ruler?0.85:0.4)) o.city=pick(escape);
+        else captured.push(o);
+      });
+    }
+    city.gold=Math.round(city.gold*0.5); city.food=Math.round(city.food*0.6);
+    city.owner=aF; city.troops=Math.round(b.A.troops); city.train=b.A.train;
+    city.order=Math.max(20,city.order-20);
+    offs.forEach(o=>{o.city=to; o.acted=true;});
+    const cls = aF===pl?'good':(dF===pl?'bad':'war');
+    log(`🏯 ${fn(aF)} captured ${city.zh} from ${fn(dF)}.`, cls);
+    await handleCaptives(captured, aF, dF);
+    checkFaction(dF);
+  } else {
+    const back = b.retreat==='A' ? 0.9 : 0.6;
+    addTroops(src, Math.round(b.A.troops*back), b.A.train);
+    city.troops = Math.round(b.D.troops);
+    const cls = dF===pl?'good':(aF===pl?'bad':'');
+    log(`🛡 ${fn(dF)} held ${city.zh} against ${fn(aF)}.`, cls);
+  }
+  if(!S.over && cityList(pl).length===TOTAL){ S.over=true; endScreen(true); }
+}
+
+async function handleCaptives(list, captor, loser){
+  const cities = Object.keys(S.cities);
+  const free = o=>{o.f=null; o.found=true; o.city=pick(cities); o.acted=true;};
+  const rulers = list.filter(o=>o.ruler);
+  rulers.forEach(o=>{ o.gone=true; o.ruler=false; log(`${o.zh} (${o.en}) was captured and sent into exile.`, loser===S.player?'bad':'war'); });
+  const rest = list.filter(o=>!o.ruler);
+  if(!rest.length) return;
+  if(captor===S.player){
+    await captivesModal(rest, loser, free);
+  } else {
+    rest.forEach(o=>{
+      if(Math.random()<0.45){ o.f=captor; o.acted=true; if(loser===S.player) log(`${o.zh} was captured and now serves ${fn(captor)}.`,'bad'); }
+      else { free(o); if(loser===S.player) log(`${o.zh} was captured, then released to wander.`,'bad'); }
+    });
+  }
+}
+
+function checkFaction(f){
+  if(!f) return;
+  const F=S.fac[f]; if(F.dead) return;
+  const cities = Object.keys(S.cities);
+  if(!cityList(f).length){
+    F.dead=true;
+    facOffs(f).forEach(o=>{ if(o.ruler){o.gone=true;} else {o.f=null;o.found=false;o.city=pick(cities);} });
+    log(`☠ The house of ${F.name} (${F.en}) has fallen.`, f===S.player?'bad':'war');
+    if(f===S.player && !S.over){ S.over=true; endScreen(false); }
+    return;
+  }
+  const r = O(F.ruler);
+  if(!r || r.gone || r.f!==f){
+    const cands = facOffs(f).sort((a,b)=>(b.lead+b.int+b.pol)-(a.lead+a.int+a.pol));
+    if(cands.length){
+      const n=cands[0]; n.ruler=true; F.ruler=n.id; F.name=n.zh; F.en=n.en;
+      log(`${n.zh} (${n.en}) takes command as the new lord.`, f===S.player?'war':'');
+    } else {
+      cityList(f).forEach(c=>{c.owner=null;});
+      F.dead=true;
+      log(`With no one left to lead them, the lands of ${F.en} fall into disorder.`,'war');
+      if(f===S.player && !S.over){ S.over=true; endScreen(false); }
+    }
+  }
+}
+
+/* ============ AI ============ */
+async function aiMilitary(f){
+  const mine = cityList(f).map(c=>c.id);
+  for(const cid of mine){
+    const c=C(cid);
+    if(c.owner!==f || S.over || S.fac[f].dead) continue;
+    const enemies = NB[cid].filter(n=>C(n).owner!==f);
+    const idle = officersIn(cid).filter(o=>o.f===f && !o.acted).sort((a,b)=>(b.lead+b.war)-(a.lead+a.war));
+    const grace = elapsed()<2;
+    if(enemies.length && idle.length && c.troops>5000 && !grace && Math.random()<0.5){
+      const send = Math.round(c.troops*0.85);
+      const team = idle.slice(0,3);
+      const lead = Math.max(...team.map(o=>o.lead));
+      const mineP = strength(send, lead, c.train);
+      const naval = t=>landlubber(f,t)?0.7:1;
+      let best=null, bestR=0;
+      for(const t of enemies){
+        const T=C(t);
+        if(T.owner===S.player && elapsed()<6) continue;
+        const tl = Math.max(30,...officersIn(t).filter(o=>o.f===T.owner&&T.owner).map(o=>o.lead));
+        const ratio = mineP*naval(t) / Math.max(1,strength(T.troops,tl,T.train,T.def));
+        const need = T.owner===S.player ? 1.25 : T.owner ? 1.15 : 1.0;
+        if(ratio>need && ratio>bestR){best=t;bestR=ratio;}
+      }
+      if(best && c.food>=send/10){
+        c.troops-=send; c.food-=Math.round(send/10);
+        team.forEach(o=>o.acted=true);
+        await fight(f, cid, team, send, best);
+        render();
+        continue;
+      }
+    }
+    if(!enemies.length){
+      const fronts = NB[cid].filter(n=>C(n).owner===f && isFront(n,f));
+      if(fronts.length){
+        const t=C(pick(fronts));
+        if(c.troops>4000){ const amt=Math.round(c.troops*0.6); c.troops-=amt; addTroops(t,amt,c.train); }
+        if(c.gold>1200){ const g=Math.round(c.gold*0.5); c.gold-=g; t.gold+=g; }
+        if(c.food>15000){ const fd=Math.round(c.food*0.4); c.food-=fd; t.food+=fd; }
+        const spare = officersIn(cid).filter(o=>o.f===f && !o.ruler);
+        if(spare.length>2){ const o=spare[spare.length-1]; o.city=t.id; o.acted=true; }
+      }
+    }
+  }
+}
+
+async function endTurn(){
+  if(UI.busy || S.over) return;
+  UI.busy=true; UI.ai=true; UI.mode=null; UI.selOff.clear(); render();
+  for(const c of cityList(S.player)) if(S.auto[c.id]) aiDomestic(c,S.player,false);
+  const order = shuffle(Object.keys(S.fac).filter(f=>f!==S.player && !S.fac[f].dead));
+  for(const f of order){
+    if(S.over) break;
+    if(S.fac[f].dead) continue;
+    await aiMilitary(f);
+    for(const c of cityList(f)) aiDomestic(c,f);
+    render();
+    await sleep(40);
+  }
+  if(!S.over){ nextMonth(); save(); }
+  UI.busy=false; UI.ai=false;
+  if(UI.sel && !S.cities[UI.sel]) UI.sel=null;
+  render();
+}
+
+/* ============ PLAYER COMMANDS ============ */
+function selectedOfficers(){ return [...UI.selOff].map(O).filter(o=>o && !o.acted && o.f===S.player && o.city===UI.sel); }
+
+function runCmd(k){
+  if(UI.busy || S.over) return;
+  const c=C(UI.sel); if(!c || c.owner!==S.player) return;
+  const offs = selectedOfficers();
+  if(!offs.length){ flash('Select one or more officers first.'); return; }
+  if(k==='move'||k==='ship'||k==='attack'){
+    const valid = NB[c.id].filter(n=> k==='attack' ? C(n).owner!==S.player : C(n).owner===S.player);
+    if(!valid.length){ flash(k==='attack'?'No enemy city borders this one.':'No city of yours borders this one.'); return; }
+    if(k==='attack' && c.troops<500){ flash('You need at least 500 troops to march.'); return; }
+    UI.mode={k, from:c.id, valid}; render(); return;
+  }
+  let did=0;
+  for(const o of offs){
+    const m = domestic(c,o,k);
+    if(m===null){ log(`Not enough gold in ${c.zh}. ${CMDS.find(x=>x.k===k).en} costs ${CMDS.find(x=>x.k===k).cost}.`,'bad'); break; }
+    if(typeof m==='object') log(m.m,m.cls); else log(m);
+    did++;
+  }
+  UI.selOff.clear(); render();
+}
+
+function pickTarget(cid){
+  const m=UI.mode;
+  if(!m.valid.includes(cid)) return;
+  const offs = selectedOfficers();
+  if(m.k==='move'){
+    offs.forEach(o=>{o.city=cid; o.acted=true;});
+    log(`${offs.map(o=>o.zh).join(', ')} moved from ${C(m.from).zh} to ${C(cid).zh}.`);
+    UI.mode=null; UI.selOff.clear(); UI.sel=cid; render();
+  } else if(m.k==='ship') openShip(m.from,cid,offs[0]);
+  else openAttack(m.from,cid,offs.slice(0,3));
+}
+
+function marchFX(from,to,colour){
+  if((window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches)) return Promise.resolve();
+  const svg=$('#map'); if(!svg) return Promise.resolve();
+  const A=C(from), B=C(to); if(!A||!B) return Promise.resolve();
+  const NS='http://www.w3.org/2000/svg';
+  const mk=(t,at)=>{const e=document.createElementNS(NS,t);for(const k in at)e.setAttribute(k,at[k]);return e;};
+
+  // bow the route into an arc, always bulging toward the top of the map
+  const dx=B.x-A.x, dy=B.y-A.y, len=Math.hypot(dx,dy)||1;
+  let nx=-dy/len, ny=dx/len;
+  if(ny>0){ nx=-nx; ny=-ny; }
+  const bow=Math.min(52, len*0.2);
+  const cx=(A.x+B.x)/2+nx*bow, cy=(A.y+B.y)/2+ny*bow;
+  const d=`M${A.x},${A.y} Q${cx},${cy} ${B.x},${B.y}`;
+  const arc=len+bow*0.9;                       // rough arc length for the dash draw
+  const uid='mp'+Math.random().toString(36).slice(2,8);
+  const col=colour||'#b3321f';
+
+  const g=mk('g',{class:'mfx'});
+  g.style.setProperty('--mc',col);
+  g.style.setProperty('--len',arc);
+  const defs=mk('defs',{});
+  defs.appendChild(mk('path',{id:uid,d}));
+  g.appendChild(defs);
+  g.appendChild(mk('path',{class:'m-halo',d}));
+  g.appendChild(mk('path',{class:'m-road',d}));
+  g.appendChild(mk('path',{class:'m-col',d}));
+
+  // dust kicked up along the column
+  for(let i=0;i<9;i++){
+    const c=mk('circle',{class:'m-dust', r:(3.4+Math.random()*3.4).toFixed(1), cx:0, cy:0});
+    const mo=mk('animateMotion',{dur:'1.05s', begin:(0.14+i*0.10).toFixed(2)+'s', fill:'freeze', rotate:'0'});
+    mo.appendChild(mk('mpath',{href:'#'+uid}));
+    const op=mk('animate',{attributeName:'opacity', values:'0;.8;0',
+      dur:'1.05s', begin:(0.14+i*0.10).toFixed(2)+'s', fill:'freeze'});
+    const gr=mk('animate',{attributeName:'r', values:c.getAttribute('r')+';'+(+c.getAttribute('r')+9),
+      dur:'1.05s', begin:(0.14+i*0.10).toFixed(2)+'s', fill:'freeze'});
+    c.appendChild(mo); c.appendChild(op); c.appendChild(gr);
+    g.appendChild(c);
+  }
+
+  // a column of banners, the lead one out in front
+  [[0,1.0],[0.13,.72],[0.25,.5]].forEach(([delay,scale],i)=>{
+    const ban=mk('g',{class:'m-banner'});
+    const sc=scale;
+    ban.appendChild(mk('ellipse',{cx:0, cy:6*sc, rx:12*sc, ry:4*sc, fill:'rgba(20,30,24,.28)'}));
+    ban.appendChild(mk('line',{x1:0,y1:5*sc,x2:0,y2:-26*sc, stroke:'#2a2118',
+      'stroke-width':(2.8*sc).toFixed(2),'stroke-linecap':'round'}));
+    ban.appendChild(mk('path',{d:`M1.5,${-26*sc} L${24*sc},${-19*sc} L1.5,${-12*sc} Z`,
+      fill:col, stroke:'rgba(18,24,20,.75)','stroke-width':(0.9*sc).toFixed(2),'stroke-linejoin':'round'}));
+    ban.appendChild(mk('circle',{cx:0, cy:-28.5*sc, r:(3*sc).toFixed(2), fill:'#e0c877'}));
+    const bmo=mk('animateMotion',{dur:'1.1s', begin:(0.12+delay).toFixed(2)+'s', fill:'freeze',
+      rotate:'0', calcMode:'spline', keyPoints:'0;1', keyTimes:'0;1', keySplines:'.35 0 .25 1'});
+    bmo.appendChild(mk('mpath',{href:'#'+uid}));
+    ban.appendChild(bmo);
+    ban.appendChild(mk('animate',{attributeName:'opacity', values:'1;1;0', keyTimes:'0;.86;1',
+      dur:'1.15s', begin:(0.12+delay).toFixed(2)+'s', fill:'freeze'}));
+    ban.style.animationDelay=(0.12+delay)+'s';
+    g.appendChild(ban);
+  });
+
+  // arrival
+  g.appendChild(mk('circle',{class:'m-flash', cx:B.x, cy:B.y, r:4}));
+  g.appendChild(mk('circle',{class:'m-ring', cx:B.x, cy:B.y, r:7}));
+  g.appendChild(mk('circle',{class:'m-ring two', cx:B.x, cy:B.y, r:7}));
+  const t=mk('text',{class:'m-hit', x:B.x, y:B.y-34}); t.textContent='襲';
+  g.appendChild(t);
+
+  svg.appendChild(g);
+  svg.classList.add('marching');
+  const tgt=[...svg.querySelectorAll(`[data-city="${to}"]`)]; tgt.forEach(e=>e.classList.add('struck'));
+  return new Promise(res=>setTimeout(()=>{
+    g.remove(); svg.classList.remove('marching');
+    tgt.forEach(e=>e.classList.remove('struck')); res();
+  }, 1950));
+}
+
+function openShip(from,to,o){
+  const c=C(from), t=C(to);
+  const m = openModal(`
+    <h2>输送 Transport</h2>
+    <p class="sub">${esc(o.zh)} escorts supplies from ${c.zh} to ${t.zh}.</p>
+    ${['gold','food','troops'].map(k=>`
+      <label class="rng"><div class="row"><span>${{gold:'Gold',food:'Grain',troops:'Troops'}[k]}</span><b id="v_${k}">0</b></div>
+      <input type="range" id="r_${k}" min="0" max="${c[k]}" step="${k==='gold'?10:100}" value="0"></label>`).join('')}
+    <div class="actions"><button class="btn" data-x="cancel">Cancel</button><button class="btn seal" data-x="ok">Send</button></div>`);
+  ['gold','food','troops'].forEach(k=>{
+    const r=m.querySelector('#r_'+k); r.oninput=()=>m.querySelector('#v_'+k).textContent=fmt(r.value);
+  });
+  m.querySelector('[data-x=cancel]').onclick=()=>{closeModal();};
+  m.querySelector('[data-x=ok]').onclick=()=>{
+    const g=+m.querySelector('#r_gold').value, f=+m.querySelector('#r_food').value, tr=+m.querySelector('#r_troops').value;
+    if(!g&&!f&&!tr){ closeModal(); return; }
+    c.gold-=g; t.gold+=g; c.food-=f; t.food+=f;
+    const trainNow=c.train; c.troops-=tr; addTroops(t,tr,trainNow);
+    o.acted=true;
+    log(`${o.zh} delivered ${fmt(g)} gold, ${fmt(f)} grain and ${fmt(tr)} troops to ${t.zh}.`);
+    closeModal(); UI.mode=null; UI.selOff.clear(); render();
+  };
+}
+
+function openAttack(from,to,offs){
+  const c=C(from), t=C(to);
+  const tOffs = officersIn(to).filter(o=>o.f===t.owner && t.owner);
+  const tl = Math.max(30,...tOffs.map(o=>o.lead));
+  const lead = Math.max(...offs.map(o=>o.lead));
+  const init = Math.max(Math.min(500,c.troops), Math.round(c.troops*0.8/100)*100);
+  const m = openModal(`
+    <h2>出征 March on ${t.zh}</h2>
+    <p class="sub">${t.en} is held by ${fn(t.owner)} (${fen(t.owner)}) with ${fmt(t.troops)} troops, training ${t.train}, defense ${t.def}${tOffs.length?`, led by ${tOffs.slice(0,3).map(o=>o.zh).join(', ')}`:''}.</p>
+    <p>Your commanders: <b>${offs.map(o=>esc(o.zh)).join(', ')}</b></p>
+    <label class="rng"><div class="row"><span>Troops to send (of ${fmt(c.troops)})</span><b id="tv"></b></div>
+    <input type="range" id="tr" min="${Math.min(500,c.troops)}" max="${c.troops}" step="100" value="${init}"></label>
+    ${landlubber(S.player,to)?`<p class="rumor">River battle: your troops lack naval experience. Training drops by 15 and enemy fire attacks become more dangerous. Holding 3 river cities fixes this.</p>`:''}
+    <p id="odds" class="hint"></p>
+    <div class="actions"><button class="btn" data-x="cancel">Cancel</button><button class="btn seal" data-x="go">March</button></div>`);
+  const r=m.querySelector('#tr');
+  const upd=()=>{
+    const n=+r.value; m.querySelector('#tv').textContent=fmt(n);
+    const ratio = strength(n,lead,c.train)*(landlubber(S.player,to)?0.7:1)/Math.max(1,strength(t.troops,tl,t.train,t.def));
+    const word = ratio>2?'overwhelming':ratio>1.4?'favourable':ratio>0.95?'even':'risky';
+    const food = Math.round(n/10);
+    m.querySelector('#odds').innerHTML = `Odds look <b>${word}</b>. The march needs ${fmt(food)} grain (you have ${fmt(c.food)}).`;
+    m.querySelector('[data-x=go]').disabled = c.food<food;
+  };
+  r.oninput=upd; upd();
+  m.querySelector('[data-x=cancel]').onclick=()=>closeModal();
+  m.querySelector('[data-x=go]').onclick=async()=>{
+    const n=+r.value;
+    closeModal();
+    await marchFX(from,to,fcol(S.player));
+    c.troops-=n; c.food-=Math.round(n/10);
+    offs.forEach(o=>o.acted=true);
+    UI.mode=null; UI.selOff.clear(); UI.busy=true; render();
+    await fight(S.player, from, offs, n, to);
+    UI.busy=false;
+    if(C(to).owner===S.player) UI.sel=to;
+    render(); save();
+  };
+}
+
+/* ============ MODALS ============ */
+function openModal(html, cls=''){
+  const root=$('#modalroot');
+  root.innerHTML = `<div class="overlay"><div class="modal ${cls}" role="dialog" aria-modal="true">${html}</div></div>`;
+  const m = root.querySelector('.modal');
+  setTimeout(()=>{ const b=m.querySelector('button:not(:disabled)'); if(b) b.focus(); },30);
+  return m;
+}
+function closeModal(){ $('#modalroot').innerHTML=''; }
+function flash(msg){
+  const m=openModal(`<p style="margin:0 0 4px">${esc(msg)}</p><div class="actions"><button class="btn">OK</button></div>`);
+  m.querySelector('button').onclick=closeModal;
+}
+
+function sideHTML(s,label,id){
+  return `<div class="side" style="--c:${fcol(s.fid)}">
+    <div class="who">${label}</div>
+    <h3 class="brush">${LANG==='en'?fen(s.fid):fn(s.fid)}</h3>
+    ${s.offs[0].fake ? `<div class="gen">城中只有守军 Garrison only</div>` :
+      `<div class="crew">${s.offs.map((o,i)=>`<span class="cm">${portrait(o,i===0?64:48)}
+        <b>${esc(ZH1(o.zh,o.en))}</b><small>${ZH1('统','L')}${o.lead} ${ZH1('武','W')}${o.war}</small></span>`).join('')}</div>`}
+    <div class="lbl"><span>${ONE('兵力','Troops')}</span><b id="${id}t"></b></div><div class="bar"><i id="${id}tb" style="background:${fcol(s.fid)}"></i></div>
+    <div class="lbl"><span>${ONE('士气','Morale')}</span><b id="${id}m"></b></div><div class="bar"><i id="${id}mb" style="background:var(--gold)"></i></div>
+  </div>`;
+}
+
+function interactiveBattle(b, title, to){
+  return new Promise(res=>{
+    const P = b.A.fid===S.player ? 'A' : 'D';
+    const me = b[P], foe = b[P==='A'?'D':'A'];
+    const canRetreat = P==='A' || NB[to].some(n=>C(n).owner===S.player && n!==to);
+    const m = openModal(`
+      ${heroBattle(to, esc(title), (P==='A'?'You are attacking. Break their troops or morale within 12 rounds.':'You are defending. Hold out for 12 rounds or break the attackers.')+` Walls reduce damage to the defender by ${Math.round(b.D.def/20)}%.`)}
+      <div class="bgrid">${sideHTML(b.A,P==='A'?ONE('攻方（你）','Attacker (you)'):ONE('攻方','Attacker'),'A')}
+        <div class="vs"><div class="brush">战</div><small id="rnd"></small></div>
+        ${sideHTML(b.D,P==='D'?ONE('守方（你）','Defender (you)'):ONE('守方','Defender'),'D')}</div>
+      <div class="blog" id="blog"></div>
+      <div id="bctl"></div>`);
+    const blog=m.querySelector('#blog');
+    const addLog=L=>{ L.forEach(x=>{ const d=document.createElement('div'); d.className=x.h?'h':x.big?'big':''; d.textContent=x.m; blog.appendChild(d); }); blog.scrollTop=blog.scrollHeight; };
+    let prev={A:b.A.troops, D:b.D.troops};
+    const draw=()=>{
+      for(const k of ['A','D']){
+        const s=b[k];
+        const lost = prev[k]-s.troops;
+        if(lost>0){
+          const box=m.querySelector('.side'+(k==='A'?':first-of-type':':last-of-type'))||m.querySelectorAll('.side')[k==='A'?0:1];
+          if(box && !(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches)){
+            box.classList.remove('hit'); void box.offsetWidth; box.classList.add('hit');
+            const d=document.createElement('span'); d.className='dmg'; d.textContent='-'+fmt(lost);
+            box.appendChild(d); setTimeout(()=>d.remove(),1400);
+          }
+        }
+        prev[k]=s.troops;
+        const panel=m.querySelectorAll('.side')[k==='A'?0:1];
+        if(panel){
+          panel.classList.toggle('hurt', lost > s.max*0.06);
+          panel.classList.toggle('atk', lost<=0 && b.round>0);
+        }
+        m.querySelector('#'+k+'t').textContent=fmt(s.troops);
+        m.querySelector('#'+k+'tb').style.width=(100*s.troops/s.max)+'%';
+        m.querySelector('#'+k+'m').textContent=Math.round(s.morale);
+        m.querySelector('#'+k+'mb').style.width=s.morale+'%';
+      }
+      m.querySelector('#rnd').textContent = ONE(`第 ${Math.min(b.round+(b.over?0:1),12)} / 12 回合`,`Round ${Math.min(b.round+(b.over?0:1),12)} of 12`);
+      m.classList.toggle('bloodied', !b.over && (me.morale<34 || me.troops < me.max*0.3));
+      const ctl=m.querySelector('#bctl');
+      if(b.over){
+        const won = b.winner===P;
+        ctl.innerHTML = `<p class="result brush" style="color:${won?'var(--good)':'var(--bad)'}">${won?ONE('大胜','Victory'):ONE('败北','Defeat')}</p>
+          <div class="actions"><button class="btn seal" id="bdone">${ONE('继续','Continue')}</button></div>`;
+        const btn=ctl.querySelector('#bdone'); btn.focus();
+        btn.onclick=()=>{ closeModal(); res(); };
+        return;
+      }
+      const fc = Math.round(fireChance(me,foe)*100);
+      ctl.innerHTML = `<div class="tactics">${Object.entries(TACT).map(([k,t])=>{
+        const dis = (k==='duel'&&me.duel) || (k==='retreat'&&!canRetreat);
+        const tip = k==='fire'?ZH1(`成功率 ${fc}%`,`${fc}% chance to succeed`)
+          :k==='duel'&&me.duel?ZH1('本战已用过','Already used this battle')
+          :k==='retreat'&&!canRetreat?ZH1('无处可退','Nowhere to fall back to'):ZH1(t.tz,t.tip);
+        return `<button class="btn cmd" data-t="${k}" ${dis?'disabled':''} title="${esc(tip)}">${LANG==='en'?'':`<span class="brush">${t.zh}</span>`}<span class="tx">${LANG==='zh'?'':t.en}<small>${esc(tip)}</small></span></button>`;
+      }).join('')}</div>`;
+      ctl.querySelectorAll('[data-t]').forEach(btn=>btn.onclick=()=>{
+        const mine=btn.dataset.t;
+        const theirs=aiTactic(foe,me,P==='A');
+        if(mine==='duel'||theirs==='duel') fx('slash');
+        else if(mine==='fire'||theirs==='fire') fx('fire');
+        addLog(P==='A'?doRound(b,mine,theirs):doRound(b,theirs,mine));
+        draw();
+      });
+    };
+    addLog(b.log);
+    draw();
+  });
+}
+
+function captivesModal(list, loser, free){
+  return new Promise(res=>{
+    const m=openModal(`<h2>俘虏 Captives</h2><p class="sub">Officers of ${fn(loser)} fell into your hands. Ask them to join you, or let them go.</p>
+      <div id="caps">${list.map(o=>`<div class="cap" data-id="${o.id}"><div style="display:flex;align-items:center;gap:9px">${portrait(o,48)}<span><b>${esc(o.zh)}</b> ${esc(o.en)}<br><small style="color:var(--ink2)">统${o.lead} 武${o.war} 智${o.int} 政${o.pol}</small></span></div>
+      <div class="acts"><button class="btn small" data-a="rec">Recruit</button> <button class="btn small" data-a="rel">Release</button></div></div>`).join('')}</div>
+      <div class="actions"><button class="btn seal" id="capdone">Done</button></div>`);
+    m.querySelectorAll('.cap').forEach(row=>{
+      const o=O(+row.dataset.id);
+      const acts=row.querySelector('.acts');
+      row.querySelector('[data-a=rec]').onclick=()=>{
+        const total=o.lead+o.war+o.int+o.pol;
+        const ok = Math.random() < (total>310?0.42:0.6);
+        if(ok){ o.f=S.player; o.acted=true; acts.innerHTML=`<span style="color:var(--good)">Joins you</span>`; log(`${o.zh} (${o.en}) has sworn service to you.`,'good'); }
+        else { free(o); acts.innerHTML=`<span style="color:var(--bad)">Refused and left</span>`; log(`${o.zh} refused to serve and departed.`); }
+        row.dataset.done=1;
+      };
+      row.querySelector('[data-a=rel]').onclick=()=>{ free(o); acts.innerHTML=`<span>Released</span>`; row.dataset.done=1; log(`You released ${o.zh}.`); };
+    });
+    m.querySelector('#capdone').onclick=()=>{
+      m.querySelectorAll('.cap:not([data-done])').forEach(row=>free(O(+row.dataset.id)));
+      closeModal(); res();
+    };
+  });
+}
+
+function endScreen(won){
+  save();
+  const m=openModal(`<h2 class="brush" style="font-size:48px;color:${won?'var(--good)':'var(--bad)'}">${won?'天下统一':'霸业成空'}</h2>
+    <p>${won?`In ${S.year} AD, all of China bows to ${fn(S.player)}. The age of chaos is over.`:`In ${S.year} AD, your house has fallen. Others will decide the fate of the realm.`}</p>
+    <div class="actions"><button class="btn seal" id="again">Choose a new warlord</button></div>`);
+  m.querySelector('#again').onclick=()=>{ try{localStorage.removeItem(SAVE_KEY);}catch(e){} titleScreen(); };
+}
+
+function helpModal(){
+  const m=openModal(`<h2>How to play</h2>
+  <p class="sub">Unite all ${TOTAL} cities under your banner.</p>
+  <p><b>Each month</b>, every officer can carry out one order. Click a city you own, select officers from the roster, then pick an order. Selecting several officers runs a domestic order once for each.</p>
+  <p><b>Officer stats:</b> 统 LEAD raises troops and commands armies. 武 WAR wins duels and charges. 智 INT drives fire attacks and searching. 政 POL develops cities and persuades talent.</p>
+  <p><b>Economy:</b> each city keeps its own gold and grain. Commerce pays gold monthly; farming pays grain every July. Soldiers eat grain every month, and starving troops desert. Public order scales all income. Use Transport to move supplies between your cities.</p>
+  <p><b>Talent:</b> famous heroes such as 诸葛亮 and 赵云 wander the land unaffiliated. Search in the right city to find and recruit them. A gold note on the city panel means rumours of talent there.</p>
+  <p><b>War:</b> March on a neighbouring city with up to 3 officers. Each round choose a tactic. Charge hits hard but exposes you, Hold protects and restores morale, Fire depends on the INT gap, and a Duel between champions can swing morale. Break the enemy's troops or morale to win. Attackers who fail within 12 rounds must withdraw.</p>
+  <p><b>River battles:</b> the cities along the Yangtze (江州, 江陵, 江夏, 柴桑, 庐江, 建业, 吴) are hard to take for armies without a fleet. Northern powers suffer lower training and more dangerous enemy fire attacks there, until they hold 3 river cities. This is how Cao Cao's fleet burned at Red Cliffs.</p>
+  <p><b>Delegate:</b> tick "Let the governor manage" on a city to have its idle officers handle development automatically at month's end.</p>
+  <p>The game autosaves in this browser at the start of each month.</p>
+  <div class="actions"><button class="btn seal">Got it</button></div>`);
+  m.querySelector('button').onclick=closeModal;
+}
+
+function menuModal(){
+  const m=openModal(`<h2>Game</h2><p class="sub">Progress is saved in this browser each month.</p>
+    <div class="actions" style="justify-content:flex-start">
+      <button class="btn" id="msave">Save now</button>
+      <button class="btn" id="mnew">Start a new game</button>
+      <button class="btn seal" id="mclose">Back to the war</button></div>`);
+  m.querySelector('#msave').onclick=()=>{ save(); m.querySelector('#msave').textContent='Saved'; };
+  m.querySelector('#mnew').onclick=()=>titleScreen();
+  m.querySelector('#mclose').onclick=closeModal;
+}
+
+let TITLE_SC = 's194';
+function titleScreen(){
+  let hasSave=false; try{ hasSave=!!localStorage.getItem(SAVE_KEY); }catch(e){}
+  const key = TITLE_SC, sc = SCENARIOS[key];
+  const facs = factionInfo(key);
+  const m=openModal(`
+    <div class="hero title"><div class="img" style="background-image:url('${ART}title-key.webp')"></div>
+      <div class="scrim"></div>
+      <div class="cap"><div class="hz brush">乱世群雄</div>
+        <div class="en">Warlords of the Late Han &middot; The empire has shattered. Choose a moment in history and a warlord, then unite all ${TOTAL} cities.</div></div></div>
+    <div class="actions" style="justify-content:flex-start">${hasSave?`<button class="btn seal" id="cont">Continue saved game</button>`:''}<button class="btn" id="rules2">Rules</button></div>
+    <div class="scen" role="tablist">${Object.entries(SCENARIOS).map(([k,v])=>`<button class="scbtn${k===key?' on':''}" role="tab" aria-selected="${k===key}" data-sc="${k}"><span class="brush">${v.zh}</span><b>${v.en}</b><small>${v.era}</small></button>`).join('')}</div>
+    <p class="scblurb">${esc(sc.blurb)}</p>
+    <div class="fgrid">${facs.map(x=>{
+      const d = x.score>28?['Easy','var(--good)']:x.score>13?['Normal','var(--gold)']:['Hard','var(--bad)'];
+      const cn = x.cities.map(c=>c[1]);
+      const lord = x.offs.find(o=>o.zh===x.zh) || x.offs[0];
+      const rest = x.offs.filter(o=>o!==lord).slice(0,6);
+      return `<button class="fcard" style="--c:${x.color}" data-f="${x.f}">
+        <div class="fhead">
+          ${lord?portrait(lord,64,'lordshot'):''}
+          <div class="fmeta">
+            <div class="top"><b class="brush">${x.zh}</b><span class="diff" style="color:${d[1]}">${d[0]}</span></div>
+            <div class="fen">${x.en}</div>
+            <div class="meta">${cn.length} ${cn.length>1?'cities':'city'}: ${cn.length>6?cn.slice(0,6).join('、')+'…':cn.join('、')}</div>
+          </div>
+        </div>
+        ${rest.length?`<div class="fcrew">${rest.map(o=>`<span class="fc">${portrait(o,32)}<i>${esc(o.zh)}</i></span>`).join('')}
+          ${x.offs.length>7?`<span class="fmore">+${x.offs.length-7}</span>`:''}</div>`:''}
+      </button>`;}).join('')}</div>`, 'title');
+  m.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>newGame(b.dataset.f, key));
+  m.querySelectorAll('[data-sc]').forEach(b=>b.onclick=()=>{ TITLE_SC=b.dataset.sc; previewScenario(TITLE_SC); titleScreen(); });
+  const cont=m.querySelector('#cont'); if(cont) cont.onclick=()=>{ if(load()){closeModal();render();} else flash('That save could not be read. Please start a new game.'); };
+  m.querySelector('#rules2').onclick=()=>{ helpModal(); const back=$('#modalroot .actions button'); back.textContent='Back'; back.onclick=titleScreen; };
+}
+
+function previewScenario(key){
+  const {sc, owners} = parseScenario(key);
+  S = {scenario:key,start:{y:sc.year,m:sc.month},year:sc.year,month:sc.month,player:null,cities:{},offs:[],fac:{},log:[],auto:{},over:false};
+  for(const [id,zh,en,x,y,size] of CITY_DATA) S.cities[id]={id,zh,en,x,y,owner:owners[id]||null,size,troops:sc.troops[id]||size*3500,train:50,gold:0,food:0,agri:0,comm:0,def:0,order:50};
+  for(const k in sc.factions) S.fac[k]={name:sc.factions[k][0],en:'',color:sc.factions[k][1],dead:false};
+  renderMap(); renderFactions();
+  $('#date').innerHTML=`${sc.year}年<small>${sc.era}</small>`;
+  $('#realm').innerHTML=''; $('#panel').innerHTML=''; $('#logbox').innerHTML='';
+}
+
+/* ============ SAVE ============ */
+function save(){ try{ if(S) localStorage.setItem(SAVE_KEY, JSON.stringify(S)); }catch(e){} }
+function load(){
+  try{
+    const raw=localStorage.getItem(SAVE_KEY); if(!raw) return false;
+    const s=JSON.parse(raw); if(!s||!s.cities||!s.offs) return false;
+    S=s; const rc=O(S.fac[S.player].ruler); UI.sel=(rc&&C(rc.city).owner===S.player)?rc.city:((cityList(S.player)[0]||{}).id||null); UI.selOff.clear(); UI.mode=null; UI.busy=false;
+    return true;
+  }catch(e){ return false; }
+}
+
+/* ============ LANGUAGE ============ */
+let LANG = 'both';
+try{ LANG = localStorage.getItem('luanshi_lang') || 'both'; }catch(e){}
+function setLang(v){ LANG=v; try{localStorage.setItem('luanshi_lang',v);}catch(e){}
+  if(S){ render(); } else { previewScenario(TITLE_SC); titleScreen(); } }
+// UI chrome
+const T = (zh,en)=> LANG==='zh' ? zh : LANG==='en' ? en : (zh+' '+en);
+// proper names: never glue two names together in single-language mode
+const NM = (zh,en)=> LANG==='zh' ? zh : LANG==='en' ? en : `${zh} ${en}`;
+// a label where only one of the pair should ever show
+const ONE = (zh,en)=> LANG==='zh' ? zh : LANG==='en' ? en : `${zh} ${en}`;
+const ZH1 = (zh,en)=> LANG==='en' ? en : zh;   // where an English line already follows
+const onm = o => NM(o.zh,o.en);
+const cnm = c => NM(c.zh,c.en);
+
+/* ============ SCENERY ============ */
+const ART = 'art/';
+const TERRAIN = {
+  mountain:['hanzhong','zitong','jianning','shangyong','tianshui','anding','wuwei','jinyang','shangdang','wuling','lingling'],
+  pass:['changan','luoyang','guiyang'],
+  snow:['beiping','xiangping','ji','nanpi'],
+  siege:['ye','chengdu','xiangyang','xuchang','chenliu','jianye','shouchun','xiapi']
+};
+const TERRNAME = {plain:'平原 Open plain', mountain:'山地 Mountains', river:'江水 The great river',
+  siege:'攻城 City assault', snow:'雪原 Winter steppe', pass:'关隘 Mountain pass'};
+function terrainOf(cid){
+  if(RIVER.includes(cid)) return 'river';
+  for(const k of ['mountain','pass','snow','siege']) if(TERRAIN[k].includes(cid)){
+    if(k==='snow' && !(S.month>=11 || S.month<=2)) return 'plain';
+    return k;
+  }
+  return 'plain';
+}
+function heroBattle(cid, title, sub){
+  const t = terrainOf(cid);
+  let emb='';
+  for(let i=0;i<11;i++){
+    const l=(4+i*8.6+((i*37)%7)).toFixed(1), d=(5.2+((i*53)%40)/10).toFixed(1),
+          dl=(((i*29)%55)/10).toFixed(1), dx=(((i*17)%9)-4)*7;
+    emb+=`<i style="left:${l}%;animation-duration:${d}s;animation-delay:-${dl}s;--dx:${dx}px"></i>`;
+  }
+  return `<div class="hero battle"><div class="img" style="background-image:url('${ART}bg-${t}.webp')"></div>
+    <div class="rays"></div><div class="smoke"></div><div class="emb">${emb}</div>
+    <div class="scrim"></div><div class="terr">${TERRNAME[t]}</div>
+    <div class="cap"><h2>${title}</h2><p class="sub">${sub}</p></div></div>`;
+}
+function fx(kind){
+  if((window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches)) return;
+  const d=document.createElement('div'); d.className='fx '+kind; document.body.appendChild(d);
+  setTimeout(()=>d.remove(), kind==='fire'?950:500);
+}
+
+/* ============ PORTRAITS ============ */
+const PORTRAIT_DIR = 'portraits/';
+const pslug = o => o.en.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
+const _avCache = {};
+
+// Original ink-silhouette placeholder, drawn deterministically from the officer.
+// Replaced by a real painted portrait as soon as portraits/<slug>.webp exists.
+function avatarSVG(o){
+  const key = o.zh+'|'+(o.f||'-');
+  if(_avCache[key]) return _avCache[key];
+  const c = fcol(o.f);
+  let h=0; for(const ch of o.zh+o.en) h=(h*31+ch.charCodeAt(0))>>>0;
+  const ink='#101412';
+  const tilt = (h%5)-2;
+
+  let gear, kind;
+  if(o.ruler){ kind='lord';
+    gear = `<path d="M28,41 L28,31 Q50,25 72,31 L72,41 Z"/><rect x="25" y="39" width="50" height="5.5" rx="2.5"/>`
+         + `<path d="M37,30 L50,17 L63,30 Z"/><circle cx="50" cy="15" r="3"/>`;
+  } else if(o.war>=86){ kind='warrior';
+    gear = `<path d="M29,45 Q29,21 50,21 Q71,21 71,45 L71,41 Q50,34 29,41 Z"/>`
+         + `<path d="M50,21 Q46,6 55,0 Q61,9 55,21 Z"/>`
+         + `<path d="M29,41 L27,60 L33,58 L34,43 Z"/><path d="M71,41 L73,60 L67,58 L66,43 Z"/>`;
+  } else if(o.int>=84){ kind='scholar';
+    gear = `<path d="M27,44 Q27,23 50,23 Q73,23 73,44 L73,37 Q50,29 27,37 Z"/>`
+         + `<path d="M71,38 Q84,45 81,61 L74,54 Q75,45 67,42 Z"/>`;
+  } else { kind='officer';
+    gear = `<path d="M33,41 Q33,25 50,25 Q67,25 67,41 Z"/><rect x="31" y="39" width="38" height="4" rx="2"/>`;
+  }
+
+  const armour = o.war>=76;
+  const body = armour
+    ? `<path d="M6,120 L11,99 Q22,86 37,81 L50,88 L63,81 Q78,86 89,99 L94,120 Z"/>`
+      + `<ellipse cx="19" cy="99" rx="11" ry="8"/><ellipse cx="81" cy="99" rx="11" ry="8"/>`
+      + `<path d="M50,88 L56,104 L50,118 L44,104 Z" opacity=".45"/>`
+    : `<path d="M12,120 Q16,94 37,84 L50,91 L63,84 Q84,94 88,120 Z"/>`
+      + `<path d="M50,91 L42,120 L58,120 Z" opacity=".4"/>`;
+
+  const beard = o.war>=80
+    ? `<path d="M36,62 Q38,86 50,92 Q62,86 64,62 Q50,72 36,62 Z"/>`
+    : (o.int>=80 || o.pol>=80)
+      ? `<path d="M40,64 Q42,80 50,84 Q58,80 60,64 Q50,70 40,64 Z"/>`
+      : `<path d="M42,66 Q44,74 50,76 Q56,74 58,66 Q50,70 42,66 Z"/>`;
+
+  const svg =
+`<svg xmlns="http://www.w3.org/2000/svg" width="100" height="120" viewBox="0 0 100 120">
+<defs><radialGradient id="a" cx="50%" cy="30%" r="72%">
+<stop offset="0" stop-color="#ffffff" stop-opacity=".34"/><stop offset="1" stop-color="#ffffff" stop-opacity="0"/>
+</radialGradient>
+<linearGradient id="b" x1="0" y1="0" x2="0" y2="1">
+<stop offset="0" stop-color="#ffffff" stop-opacity="0"/><stop offset="1" stop-color="#000000" stop-opacity=".45"/>
+</linearGradient></defs>
+<rect width="100" height="120" fill="#1b2422"/>
+<rect width="100" height="120" fill="${c}" opacity=".62"/>
+<rect width="100" height="120" fill="url(#a)"/>
+<g fill="${ink}" transform="rotate(${tilt} 50 70)">
+${body}<rect x="43" y="66" width="14" height="20" rx="3"/>
+<ellipse cx="50" cy="55" rx="17.5" ry="21"/>
+<ellipse cx="31.5" cy="56" rx="3.2" ry="5"/><ellipse cx="68.5" cy="56" rx="3.2" ry="5"/>
+${beard}${gear}</g>
+<rect width="100" height="120" fill="url(#b)"/>
+</svg>`;
+  const url = "url('data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg.replace(/\n/g,'')).replace(/'/g,'%27') + "')";
+  _avCache[key]=url;
+  return url;
+}
+
+// A portrait box. Shows the painted portrait when the file is there,
+// and the ink silhouette underneath until then.
+function portrait(o, size, cls){
+  return `<span class="port r${size} ${o.ruler?'lordmark':''} ${cls||''}" style="background-image:${avatarSVG(o)}">`
+       + `<img src="${PORTRAIT_DIR}${pslug(o)}.webp" alt="" loading="lazy" decoding="async"`
+       + ` onerror="this.remove()"></span>`;
+}
+
+const STATK = [['统','lead','LEAD'],['武','war','WAR'],['智','int','INT'],['政','pol','POL']];
+const statBars = o => `<span class="sb">${STATK.map(([z,k],i)=>
+  `<span class="s k${i}">${z}<i><u style="width:${o[k]}%"></u></i><em>${o[k]}</em></span>`).join('')}</span>`;
+
+function traitsOf(o){
+  const t=[];
+  if(o.ruler) t.push(['主君 Lord',1]);
+  if(o.war>=95) t.push(['万人敌 Peerless warrior',1]);
+  else if(o.war>=88) t.push(['猛将 Fierce general',0]);
+  if(o.int>=95) t.push(['卧龙 Master strategist',1]);
+  else if(o.int>=88) t.push(['军师 Strategist',0]);
+  if(o.lead>=90) t.push(['帅才 Born commander',1]);
+  if(o.pol>=90) t.push(['名士 Statesman',0]);
+  if(o.war>=80&&o.int>=80&&o.lead>=80) t.push(['文武双全 Sword and brush',1]);
+  if(o.lead+o.war+o.int+o.pol>=340) t.push(['一流 First rank',1]);
+  if(!t.length) t.push(['良吏 Capable official',0]);
+  return t;
+}
+
+function officerSheet(id){
+  const o=O(id); if(!o) return;
+  const city = C(o.city);
+  const where = o.f
+    ? (LANG==='zh' ? `仕于 <b>${fn(o.f)}</b>，驻 <b>${city.zh}</b>。`
+                   : `Serving <b>${LANG==='en'?fen(o.f):fn(o.f)}</b>, stationed at <b>${LANG==='en'?city.en:city.zh}</b>.`)
+    : (LANG==='zh' ? `在野，隐居于 <b>${city.zh}</b>。`
+                   : `Unaffiliated, living quietly in <b>${LANG==='en'?city.en:city.zh}</b>.`);
+  const m=openModal(`
+    <div class="sheet">
+      ${portrait(o,180)}
+      <div class="meta">
+        <div class="nm brush">${esc(ZH1(o.zh,o.en))}</div>
+        <div class="en">${LANG==='zh'?'':esc(o.en)}</div>
+        <div class="where">${where}${o.acted&&o.f===S.player?ONE(' 本月已行动。',' Has already acted this month.'):''}</div>
+        <div class="bigstats">${STATK.map(([z,k,en],i)=>
+          `<div class="s k${i}"><span>${z}<br><small style="color:var(--ink2);font-size:9.5px">${en}</small></span><i><u style="width:${o[k]}%"></u></i><em>${o[k]}</em></div>`).join('')}</div>
+        <div class="traits">${traitsOf(o).map(([t,hi])=>`<span class="trait${hi?' hi':''}">${t}</span>`).join('')}</div>
+      </div>
+    </div>
+    <div class="actions"><button class="btn seal">Close</button></div>`);
+  m.querySelector('button').onclick=closeModal;
+}
+
+/* ============ RENDER ============ */
+function render(){
+  if(!S) return;
+  renderTop(); renderMap(); renderPanel(); renderFactions(); renderLog();
+}
+
+function renderLangSwitch(){
+  const el=$('#langsw'); if(!el) return;
+  el.innerHTML = [['zh','中'],['both','中EN'],['en','EN']]
+    .map(([v,t])=>`<button data-lang="${v}" class="${LANG===v?'on':''}" aria-pressed="${LANG===v}">${t}</button>`).join('');
+}
+function renderTop(){
+  renderLangSwitch();
+  $('#btnHelp').textContent = ONE('说明','Rules');
+  $('#btnMenu').textContent = ONE('游戏','Game');
+  $('#date').innerHTML = LANG==='en'
+    ? `${S.year} AD<small>month ${S.month}</small>`
+    : `${S.year}年 ${S.month}月<small>${LANG==='zh'?'':`${S.year} AD, month ${S.month}`}</small>`;
+  const cs=cityList(S.player);
+  const sum=k=>cs.reduce((s,c)=>s+c[k],0);
+  $('#realm').innerHTML = `
+    <div class="kv"><b><span class="swatch" style="background:${fcol(S.player)}"></span><span class="brush" style="font-size:20px">${LANG==='en'?fen(S.player):fn(S.player)}</span></b><span>${LANG==='zh'?'主公':fen(S.player)}</span></div>
+    <div class="kv"><b>${cs.length}/${TOTAL}</b><span>${ONE('城池','Cities')}</span></div>
+    <div class="kv"><b>${facOffs(S.player).length}</b><span>${ONE('武将','Officers')}</span></div>
+    <div class="kv"><b>${kfmt(sum('troops'))}</b><span>${ONE('兵力','Troops')}</span></div>
+    <div class="kv"><b>${fmt(sum('gold'))}</b><span>${ONE('金','Gold')}</span></div>
+    <div class="kv"><b>${kfmt(sum('food'))}</b><span>${ONE('粮','Grain')}</span></div>`;
+  const eb=$('#endbtn'); eb.disabled = UI.busy || S.over; eb.textContent = UI.ai ? ONE('群雄行动中…','Rivals are moving…') : ONE('结束本月','End month');
+}
+
+/* ============ MAP ART ============ */
+// coastline: a geographic spine, fractally roughened, then spline-smoothed
+function smoothSpline(pts){
+  let d=`M${pts[0][0]},${pts[0][1]}`;
+  for(let i=0;i<pts.length-1;i++){
+    const p0=pts[i-1]||pts[0], p1=pts[i], p2=pts[i+1], p3=pts[i+2]||pts[pts.length-1];
+    const c1=[p1[0]+(p2[0]-p0[0])/6, p1[1]+(p2[1]-p0[1])/6];
+    const c2=[p2[0]-(p3[0]-p1[0])/6, p2[1]-(p3[1]-p1[1])/6];
+    d+=` C${c1[0].toFixed(1)},${c1[1].toFixed(1)} ${c2[0].toFixed(1)},${c2[1].toFixed(1)} ${p2[0].toFixed(1)},${p2[1].toFixed(1)}`;
+  }
+  return d;
+}
+const COAST_SPINE = [
+  [986,26],[962,52],[940,70],[912,82],[884,78],[858,88],[834,84],[812,98],[790,110],
+  [770,122],[752,138],[740,158],[748,178],[770,188],[798,190],[826,198],[852,210],
+  [874,224],[888,240],[890,256],[876,272],[852,282],[826,288],[806,296],[798,314],
+  [802,334],[806,352],[818,370],[838,386],[858,398],[878,414],[894,436],[902,460],
+  [904,484],[898,510],[886,536],[878,562],[874,590],[868,618],[860,646],[854,676],
+  [848,700],[845,720]
+];
+function buildCoast(){
+  const P=COAST_SPINE.map(q=>q.slice());
+  for(let i=1;i<P.length-1;i++){
+    const [ax,ay]=P[i-1],[bx,by]=P[i+1];
+    const dx=bx-ax, dy=by-ay, L=Math.hypot(dx,dy)||1;
+    // push each node along its own normal — bays and headlands, never a straight run
+    const n = (rng(i*3.7)-0.5)*13 + (rng(i*0.9+40)-0.5)*7;
+    P[i][0]+= (-dy/L)*n; P[i][1]+= (dx/L)*n;
+  }
+  return `M0,0 L${P[0][0].toFixed(1)},0 ` + smoothSpline(P).slice(1) + ' L0,720 Z';
+}
+let LAND_D = '';
+const RIVERS = [
+  {d:"M40,240 Q120,180 220,205 Q300,70 370,85 Q400,160 395,215 Q470,222 540,208 Q640,190 700,208 L758,178", w:9, label:['黄河',248,150]},
+  {d:"M60,555 Q180,520 265,540 Q330,560 400,580 Q470,565 510,540 Q570,505 640,500 Q720,480 770,445 Q820,440 900,450", w:11, label:['长江',82,548]},
+  {d:"M255,400 Q330,440 425,490 Q470,520 510,540", w:5.5},
+  {d:"M470,300 Q560,318 620,352 Q680,372 720,398", w:4.5}
+];
+// mountain spines: [points, peak height, density]
+const RANGES = [
+  [[[28,118],[88,136],[146,158]], 15, 20],
+  [[[40,205],[100,232],[150,272]], 18, 20],
+  [[[206,334],[266,350],[326,346]], 21, 21],
+  [[[170,452],[226,466],[286,470]], 16, 20],
+  [[[40,368],[62,422],[44,492],[70,552]], 15, 22],
+  [[[476,128],[492,182],[506,222]], 15, 19],
+  [[[364,128],[380,182]], 13, 19],
+  [[[428,692],[500,702],[578,696],[638,662]], 15, 21],
+  [[[728,512],[766,552],[796,606]], 14, 20],
+  [[[636,52],[698,38],[758,32]], 14, 20],
+  [[[756,286],[790,300]], 12, 18],
+  [[[196,648],[252,672]], 12, 19]
+];
+const WOODS = [[332,578],[366,664],[556,634],[620,622],[664,542],[742,632],[486,566],[296,552],[690,668],[408,628]];
+
+function rng(n){ let x=Math.sin(n*127.1)*43758.5453; return x-Math.floor(x); }
+
+function mountains(){
+  let out='';
+  RANGES.forEach((R,ri)=>{
+    const [pts,H,step]=R; const peaks=[];
+    for(let i=0;i<pts.length-1;i++){
+      const [x1,y1]=pts[i],[x2,y2]=pts[i+1];
+      const L=Math.hypot(x2-x1,y2-y1), n=Math.max(1,Math.round(L/step));
+      for(let k=0;k<n;k++){ const t=k/n; peaks.push([x1+(x2-x1)*t, y1+(y2-y1)*t]); }
+    }
+    peaks.push(pts[pts.length-1]);
+    // back row first so the front overlaps it
+    peaks.forEach(([x,y],i)=>{
+      const r=rng(ri*31+i);
+      const h=H*(0.62+r*0.55), w=h*0.86;
+      const bx=x+(r-0.5)*7, by=y-h*0.42;
+      out+=`<path class="pk-dark" opacity=".55" d="M${(bx-w).toFixed(1)},${by.toFixed(1)} L${bx.toFixed(1)},${(by-h*0.8).toFixed(1)} L${(bx+w).toFixed(1)},${by.toFixed(1)} Z"/>`;
+    });
+    peaks.forEach(([x,y],i)=>{
+      const r=rng(ri*31+i+500);
+      const h=H*(0.8+r*0.5), w=h*0.82;
+      out+=`<path class="pk-lite" d="M${(x-w).toFixed(1)},${y.toFixed(1)} L${x.toFixed(1)},${(y-h).toFixed(1)} L${x.toFixed(1)},${y.toFixed(1)} Z"/>`
+         + `<path class="pk-dark" d="M${x.toFixed(1)},${y.toFixed(1)} L${x.toFixed(1)},${(y-h).toFixed(1)} L${(x+w).toFixed(1)},${y.toFixed(1)} Z"/>`;
+      if(h>H*1.08) out+=`<path class="pk-snow" opacity=".8" d="M${(x-w*0.3).toFixed(1)},${(y-h*0.68).toFixed(1)} L${x.toFixed(1)},${(y-h).toFixed(1)} L${(x+w*0.3).toFixed(1)},${(y-h*0.68).toFixed(1)} L${x.toFixed(1)},${(y-h*0.8).toFixed(1)} Z"/>`;
+      out+=`<path class="pk-line" d="M${(x-w).toFixed(1)},${y.toFixed(1)} L${x.toFixed(1)},${(y-h).toFixed(1)} L${(x+w).toFixed(1)},${y.toFixed(1)}"/>`;
+    });
+  });
+  return out;
+}
+
+function woods(){
+  let out='';
+  WOODS.forEach(([x,y],i)=>{
+    for(let k=0;k<5;k++){
+      const r=rng(i*17+k), r2=rng(i*17+k+90);
+      const tx=x+(r-0.5)*26, ty=y+(r2-0.5)*13, rad=3+r*2.4;
+      out+=`<path class="tree${k%2?' d':''}" d="M${tx.toFixed(1)},${(ty+rad*0.9).toFixed(1)} `
+         + `a${rad.toFixed(1)},${(rad*1.15).toFixed(1)} 0 1 1 .1,0 Z"/>`;
+    }
+  });
+  return out;
+}
+
+const ROADS = {"wuwei-anding":"M95,165 C105.5,165.2 144.8,163.2 158.0,166.0 C171.2,168.8 164.5,178.8 174.0,182.0 C183.5,185.2 208.2,184.5 215,185","wuwei-tianshui":"M95,165 C102.2,172.5 130.8,200.5 138.0,210.0 C145.2,219.5 133.3,215.3 138.0,222.0 C142.7,228.7 158.2,244.5 166.0,250.0 C173.8,255.5 181.8,254.2 185,255","anding-tianshui":"M215,185 C214.8,189.2 216.8,203.2 214.0,210.0 C211.2,216.8 202.8,218.5 198.0,226.0 C193.2,233.5 187.2,250.2 185,255","anding-changan":"M215,185 C228.8,199.2 283.8,254.2 298.0,270.0 C312.2,285.8 299.7,278.3 300,280","tianshui-changan":"M185,255 C186.5,256.2 183.8,260.2 194.0,262.0 C204.2,263.8 232.7,262.7 246.0,266.0 C259.3,269.3 265.0,279.7 274.0,282.0 C283.0,284.3 295.7,280.3 300,280","tianshui-hanzhong":"M185,255 C185.8,255.5 189.2,252.2 190.0,258.0 C190.8,263.8 180.0,270.5 190.0,290.0 C200.0,309.5 240.0,360.8 250,375","changan-hanzhong":"M300,280 C300.3,283.0 303.0,293.7 302.0,298.0 C301.0,302.3 296.0,300.0 294.0,306.0 C292.0,312.0 297.3,322.5 290.0,334.0 C282.7,345.5 256.7,368.2 250,375","changan-luoyang":"M300,280 L430,270","changan-wan":"M300,280 C311.0,291.0 347.0,335.0 366.0,346.0 C385.0,357.0 404.0,344.0 414.0,346.0 C424.0,348.0 424.0,356.0 426,358","hanzhong-zitong":"M250,375 L195,425","zitong-chengdu":"M195,425 C188.2,431.8 164.8,456.8 154.0,466.0 C143.2,475.2 134.0,477.7 130,480","hanzhong-shangyong":"M250,375 C256.0,374.8 276.7,371.5 286.0,374.0 C295.3,376.5 296.7,386.0 306.0,390.0 C315.3,394.0 336.0,396.7 342,398","shangyong-xiangyang":"M342,398 L432,466","shangyong-wan":"M342,398 C344.0,398.0 349.3,400.7 354.0,398.0 C358.7,395.3 363.3,384.7 370.0,382.0 C376.7,379.3 384.7,386.0 394.0,382.0 C403.3,378.0 420.7,362.0 426,358","chengdu-jiangzhou":"M130,480 C138.0,480.3 166.7,478.3 178.0,482.0 C189.3,485.7 183.5,498.2 198.0,502.0 C212.5,505.8 253.8,504.5 265,505","chengdu-jianning":"M130,480 C130.0,483.0 127.3,490.3 130.0,498.0 C132.7,505.7 142.7,506.5 146.0,526.0 C149.3,545.5 149.3,600.2 150,615","jiangzhou-jianning":"M265,505 C247.2,523.2 177.2,595.7 158.0,614.0 C138.8,632.3 151.3,614.8 150,615","jiangzhou-jiangling":"M265,505 C269.8,509.8 278.5,529.2 294.0,534.0 C309.5,538.8 345.3,532.2 358.0,534.0 C370.7,535.8 368.0,543.2 370,545","jianning-wuling":"M150,615 L300,615","wuling-jiangling":"M300,615 L370,545","wuling-lingling":"M300,615 C302.3,616.2 305.7,620.8 314.0,622.0 C322.3,623.2 337.3,615.3 350.0,622.0 C362.7,628.7 380.8,654.8 390.0,662.0 C399.2,669.2 402.5,664.5 405,665","luoyang-jinyang":"M430,270 L420,135","luoyang-chenliu":"M430,270 C437.3,270.0 464.0,272.7 474.0,270.0 C484.0,267.3 480.0,256.7 490.0,254.0 C500.0,251.3 522.7,255.7 534.0,254.0 C545.3,252.3 554.0,245.7 558,244","luoyang-xuchang":"M430,270 C441.3,280.0 480.7,317.0 498.0,330.0 C515.3,343.0 528.0,345.0 534,348","luoyang-wan":"M430,270 L426,358","jinyang-shangdang":"M420,135 C424.3,131.5 439.0,117.5 446.0,114.0 C453.0,110.5 457.3,116.0 462.0,114.0 C466.7,112.0 467.7,104.3 474.0,102.0 C480.3,99.7 495.7,100.3 500,100","jinyang-ye":"M420,135 C425.7,137.5 433.0,147.5 454.0,150.0 C475.0,152.5 526.7,147.5 546.0,150.0 C565.3,152.5 566.0,162.5 570,165","shangdang-ye":"M500,100 L570,165","shangdang-ji":"M500,100 C505.7,100.3 519.0,104.3 534.0,102.0 C549.0,99.7 573.8,88.7 590.0,86.0 C606.2,83.3 624.2,86.0 631,86","ji-beiping":"M631,86 C642.2,84.7 684.8,81.3 698.0,78.0 C711.2,74.7 705.5,68.2 710.0,66.0 C714.5,63.8 722.5,65.2 725,65","ji-nanpi":"M631,86 L700,165","beiping-xiangping":"M725,65 C727.2,63.2 710.5,55.7 738.0,54.0 C765.5,52.3 864.7,54.8 890,55","beiping-nanpi":"M725,65 C721.2,69.2 706.2,73.3 702.0,90.0 C697.8,106.7 700.3,152.5 700,165","ye-nanpi":"M570,165 L700,165","ye-chenliu":"M570,165 C568.0,167.2 560.0,164.8 558.0,178.0 C556.0,191.2 558.0,233.0 558,244","ye-pingyuan":"M570,165 C572.0,165.2 572.7,158.5 582.0,166.0 C591.3,173.5 613.5,200.0 626.0,210.0 C638.5,220.0 651.8,223.3 657,226","nanpi-pingyuan":"M700,165 C700.3,167.8 709.2,171.8 702.0,182.0 C694.8,192.2 664.5,218.7 657,226","pingyuan-beihai":"M657,226 C659.2,227.3 648.5,232.7 670.0,234.0 C691.5,235.3 763.5,233.0 786.0,234.0 C808.5,235.0 801.8,239.0 805,240","pingyuan-chenliu":"M657,226 C645.8,226.0 606.5,223.0 590.0,226.0 C573.5,229.0 563.3,241.0 558,244","pingyuan-xiaopei":"M657,226 C657.8,226.7 660.7,218.0 662.0,230.0 C663.3,242.0 664.5,286.7 665,298","beihai-xiapi":"M805,240 C803.8,246.3 808.8,262.2 798.0,278.0 C787.2,293.8 749.7,325.5 740,335","chenliu-xuchang":"M558,244 C556.0,246.3 548.0,250.3 546.0,258.0 C544.0,265.7 548.0,282.0 546.0,290.0 C544.0,298.0 536.0,296.3 534.0,306.0 C532.0,315.7 534.0,341.0 534,348","chenliu-xiaopei":"M558,244 C563.3,249.0 572.2,265.0 590.0,274.0 C607.8,283.0 652.5,294.0 665,298","xiaopei-xiapi":"M665,298 C668.5,300.7 676.5,311.3 686.0,314.0 C695.5,316.7 713.0,310.5 722.0,314.0 C731.0,317.5 737.0,331.5 740,335","xiaopei-shouchun":"M665,298 C665.2,306.0 669.2,334.7 666.0,346.0 C662.8,357.3 649.5,358.7 646.0,366.0 C642.5,373.3 645.2,386.0 645,390","xiapi-jianye":"M740,335 C743.0,338.8 755.0,351.5 758.0,358.0 C761.0,364.5 756.0,368.7 758.0,374.0 C760.0,379.3 768.0,382.3 770.0,390.0 C772.0,397.7 770.0,415.0 770,420","xuchang-wan":"M534,348 C530.0,349.7 528.0,356.3 510.0,358.0 C492.0,359.7 440.0,358.0 426,358","xuchang-runan":"M534,348 C534.0,357.0 531.2,390.7 534.0,402.0 C536.8,413.3 548.2,413.7 551,416","xuchang-shouchun":"M534,348 C540.7,353.0 557.3,373.0 574.0,378.0 C590.7,383.0 622.2,376.0 634.0,378.0 C645.8,380.0 643.2,388.0 645,390","runan-shouchun":"M551,416 C556.8,411.7 570.3,394.3 586.0,390.0 C601.7,385.7 635.2,390.0 645,390","runan-jiangxia":"M551,416 C550.2,417.0 547.2,407.3 546.0,422.0 C544.8,436.7 544.3,490.3 544,504","wan-xiangyang":"M426,358 L432,466","shouchun-lujiang":"M645,390 C649.8,394.7 665.8,407.7 674.0,418.0 C682.2,428.3 690.7,446.3 694,452","shouchun-jianye":"M645,390 C650.5,390.0 667.2,386.7 678.0,390.0 C688.8,393.3 694.7,405.0 710.0,410.0 C725.3,415.0 760.0,418.3 770,420","lujiang-jianye":"M694,452 C698.0,451.7 710.0,454.3 718.0,450.0 C726.0,445.7 733.3,431.0 742.0,426.0 C750.7,421.0 765.3,421.0 770,420","lujiang-chaisang":"M694,452 L620,535","lujiang-jiangxia":"M694,452 C691.3,455.0 685.3,467.0 678.0,470.0 C670.7,473.0 657.3,468.0 650.0,470.0 C642.7,472.0 642.7,480.0 634.0,482.0 C625.3,484.0 606.0,480.0 598.0,482.0 C590.0,484.0 592.0,492.0 586.0,494.0 C580.0,496.0 568.0,492.0 562.0,494.0 C556.0,496.0 553.0,504.3 550.0,506.0 C547.0,507.7 545.0,504.3 544,504","xiangyang-jiangling":"M432,466 C426.3,472.0 403.7,493.3 398.0,502.0 C392.3,510.7 402.7,510.8 398.0,518.0 C393.3,525.2 374.7,540.5 370,545","xiangyang-jiangxia":"M432,466 C444.3,466.0 487.3,459.7 506.0,466.0 C524.7,472.3 537.7,497.7 544,504","jiangling-changsha":"M370,545 C382.0,555.8 425.3,599.2 442.0,610.0 C458.7,620.8 465.3,610.0 470,610","jiangxia-changsha":"M544,504 C537.7,511.0 512.3,534.3 506.0,546.0 C499.7,557.7 512.0,563.3 506.0,574.0 C500.0,584.7 476.0,604.0 470,610","jiangxia-chaisang":"M544,504 C547.0,506.3 549.3,512.8 562.0,518.0 C574.7,523.2 610.3,532.2 620,535","chaisang-yuzhang":"M620,535 C624.3,534.8 632.7,524.8 646.0,534.0 C659.3,543.2 691.0,580.7 700,590","changsha-lingling":"M470,610 L405,665","changsha-guiyang":"M470,610 L530,670","lingling-guiyang":"M405,665 L530,670","guiyang-yuzhang":"M530,670 C532.7,668.7 538.7,663.3 546.0,662.0 C553.3,660.7 566.0,665.3 574.0,662.0 C582.0,658.7 584.7,645.3 594.0,642.0 C603.3,638.7 616.0,646.7 630.0,642.0 C644.0,637.3 666.3,622.7 678.0,614.0 C689.7,605.3 696.3,594.0 700,590","yuzhang-kuaiji":"M700,590 L810,590","jianye-wu":"M770,420 C780.7,429.7 820.7,467.2 834.0,478.0 C847.3,488.8 847.3,483.8 850,485","wu-kuaiji":"M850,485 C848.0,495.8 844.7,532.5 838.0,550.0 C831.3,567.5 814.7,583.3 810,590"};
+function roadD(A,B,seed,key){
+  if(key && ROADS[key]) return ROADS[key];   // A*-routed along the real terrain
+
+  const dx=B.x-A.x, dy=B.y-A.y, L=Math.hypot(dx,dy)||1;
+  const bow=((rng(seed)-0.5)*0.17)*L;
+  const cx=(A.x+B.x)/2 - dy/L*bow, cy=(A.y+B.y)/2 + dx/L*bow;
+  return `M${A.x},${A.y} Q${cx.toFixed(1)},${cy.toFixed(1)} ${B.x},${B.y}`;
+}
+
+const SWEEP=(w,y,h)=>`M${-w},${y-1.4} Q${(-w*0.4).toFixed(1)},${(y-h*0.85).toFixed(1)} 0,${y-h} `
+  +`Q${(w*0.4).toFixed(1)},${(y-h*0.85).toFixed(1)} ${w},${y-1.4} Q${(w*0.5).toFixed(1)},${y+1} 0,${(y+0.6)} `
+  +`Q${(-w*0.5).toFixed(1)},${y+1} ${-w},${y-1.4} Z`;
+
+const CITY_DIR = 'cities/';
+function cityIcon(c){
+  const col=fcol(c.owner), z=c.size;
+  const r = 15 + z*4;                 // 19 / 23 / 27
+  const cy = -r - 2;                  // the medallion sits above the map point
+  let g = `<ellipse class="plinth" cx="0" cy="2" rx="${(r*0.78).toFixed(1)}" ry="${(r*0.24).toFixed(1)}"/>`;
+  g += `<line x1="0" y1="1" x2="0" y2="${(cy+r*0.6).toFixed(1)}" stroke="#1d1710" stroke-width="2.4" opacity=".55"/>`;
+  g += `<circle cx="0" cy="${cy}" r="${r+2.5}" fill="#120e09" opacity=".92"/>`;
+  g += `<circle cx="0" cy="${cy}" r="${r}" fill="#2a2318"/>`;
+  g += `<image class="cityart" href="${CITY_DIR}${c.id}.webp" x="${-r}" y="${cy-r}" width="${r*2}" height="${r*2}"
+          preserveAspectRatio="xMidYMid slice" clip-path="url(#cc${z})" transform="translate(0,0)"/>`;
+  // faction ring, inner hairline and a glass highlight
+  g += `<circle cx="0" cy="${cy}" r="${r+1.2}" fill="none" stroke="${col}" stroke-width="3.2"/>`;
+  g += `<circle cx="0" cy="${cy}" r="${r+3.2}" fill="none" stroke="#120e09" stroke-width="1.2" opacity=".9"/>`;
+  g += `<circle cx="0" cy="${cy}" r="${r-1.4}" fill="none" stroke="#0e0b07" stroke-width="1.4" opacity=".55"/>`;
+  g += `<path class="gloss" d="M${(-r*0.72).toFixed(1)},${(cy-r*0.44).toFixed(1)}
+          A${r},${r} 0 0 1 ${(r*0.2).toFixed(1)},${(cy-r*0.92).toFixed(1)}
+          A${(r*0.95).toFixed(1)},${(r*0.95).toFixed(1)} 0 0 0 ${(-r*0.72).toFixed(1)},${(cy-r*0.44).toFixed(1)} Z"/>`;
+  // rank pips around the rim for a size-3 capital
+  if(z>=3) g += `<circle cx="0" cy="${cy-r-5}" r="2.6" fill="${col}" stroke="#120e09" stroke-width="1"/>`;
+  // banner
+  const bx = r*0.72, bt = cy - r*0.62;
+  g += `<line x1="${bx.toFixed(1)}" y1="${(cy+r*0.72).toFixed(1)}" x2="${bx.toFixed(1)}" y2="${(bt-10).toFixed(1)}" stroke="#2a2118" stroke-width="1.8" stroke-linecap="round"/>`
+     + `<path d="M${(bx+1).toFixed(1)},${(bt-9).toFixed(1)} L${(bx+12).toFixed(1)},${(bt-5).toFixed(1)} L${(bx+1).toFixed(1)},${(bt-1).toFixed(1)} Z" fill="${col}" stroke="#120e09" stroke-width=".9"/>`
+     + `<circle cx="${bx.toFixed(1)}" cy="${(bt-11.4).toFixed(1)}" r="1.8" fill="#e0c877"/>`;
+  g += `<rect class="sheen" x="${(-r-9).toFixed(1)}" y="${(cy-r-3).toFixed(1)}" width="11" height="${(r*2+6).toFixed(1)}"/>`;
+  return `<g class="icon">${g}</g>`;
+}
+
+function renderMap(){
+  const m=UI.mode;
+  let h=`<defs>
+    <clipPath id="landclip"><path d="${LAND_D}"/></clipPath>
+    <clipPath id="cc1"><circle cx="0" cy="-21" r="19"/></clipPath>
+    <clipPath id="cc2"><circle cx="0" cy="-25" r="23"/></clipPath>
+    <clipPath id="cc3"><circle cx="0" cy="-29" r="27"/></clipPath>
+    <linearGradient id="sheenG" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".8"/>
+      <stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+    <filter id="soft" x="-30%" y="-30%" width="160%" height="160%">
+      <feDropShadow dx="0" dy="1.4" stdDeviation="1.6" flood-color="#2b2a20" flood-opacity=".4"/></filter>
+  </defs>`;
+  // photoreal ocean, then photoreal relief terrain clipped to the coastline
+  h+=`<image href="${ART}map-sea.webp" x="-40" y="-40" width="1090" height="800" preserveAspectRatio="xMidYMid slice" opacity=".95"/>`;
+  h+=`<path class="seatint" fill-rule="evenodd" d="M0,0 H1000 V720 H0 Z ${LAND_D}"/>`;
+  h+=`<g clip-path="url(#landclip)">
+    <image href="${ART}map-terrain.webp" x="0" y="0" width="1000" height="720" preserveAspectRatio="xMidYMid slice"/>
+    <rect class="landtint" width="1000" height="720"/>`;
+  RIVERS.forEach(r=>{ h+=`<path class="river glowline" style="stroke-width:${(r.w*1.9).toFixed(1)}" d="${r.d}"/>`
+    +`<path class="river deep" style="stroke-width:${r.w}" d="${r.d}"/>`
+    +`<path class="river lite" style="stroke-width:${(r.w*0.3).toFixed(1)}" d="${r.d}"/>`; });
+  h+=`</g>`;
+  h+=`<path class="shoreglow" d="${LAND_D}"/><path class="coast" d="${LAND_D}"/>`;
+  h+=`<g opacity=".8">
+    <ellipse class="isle" cx="946" cy="318" rx="13" ry="7" transform="rotate(-18 946 318)"/>
+    <ellipse class="isle" cx="962" cy="336" rx="7" ry="4" transform="rotate(12 962 336)"/>
+    <ellipse class="isle" cx="928" cy="548" rx="10" ry="6" transform="rotate(24 928 548)"/>
+    <ellipse class="isle" cx="951" cy="566" rx="6" ry="3.4"/>
+    <ellipse class="isle" cx="916" cy="186" rx="8" ry="4.6" transform="rotate(-30 916 186)"/></g>`;
+  h+=`<rect class="vig" width="1000" height="720"/>`;
+  RIVERS.forEach(r=>{ if(r.label) h+=`<text class="riverlabel brush" x="${r.label[1]}" y="${r.label[2]}">${LANG==='en'?(r.label[0]==='黄河'?'Yellow R.':'Yangtze'):r.label[0]}</text>`; });
+  h+=`<text class="brush" x="925" y="330" style="fill:#dfeeec;font-size:30px;opacity:.85;paint-order:stroke;stroke:rgba(8,28,32,.7);stroke-width:5px">${LANG==='en'?'East Sea':'东海'}</text>`;
+  // 古道
+  EDGES.forEach(([a,b],i)=>{
+    const A=C(a),B=C(b);
+    const hot = m && ((a===m.from&&m.valid.includes(b))||(b===m.from&&m.valid.includes(a)));
+    const d=roadD(A,B,i*7+3,a+'-'+b);
+    h+=`<g class="rd${hot?' hot':''}"><path class="rd-edge" d="${d}"/><path class="rd-bed" d="${d}"/><path class="rd-mid" d="${d}"/></g>`;
+  });
+  // two passes: every icon first, then every label, so nothing buries a city name
+  const ordered = allCities().slice().sort((a,b)=>a.y-b.y);
+  for(const c of ordered){
+    const mine=c.owner===S.player, dim=m && c.id!==m.from && !m.valid.includes(c.id);
+    const r=17+c.size*4;
+    h+=`<g class="city${mine?' mine':''}${dim?' dim':''}" data-city="${c.id}" tabindex="0" role="button" aria-label="${c.en}, ${fen(c.owner)}">
+      <g transform="translate(${c.x},${c.y})" filter="url(#soft)">
+        ${UI.sel===c.id?`<circle class="ring" cx="0" cy="${-(15+c.size*4)-2}" r="${r+6}"/>`:''}
+        ${m&&m.valid.includes(c.id)?`<circle class="target" cx="0" cy="${-(15+c.size*4)-2}" r="${r+5}"/>`:''}
+        ${mine?`<ellipse class="halo" cx="0" cy="1.5" rx="${(12+c.size*3).toFixed(1)}" ry="${(3.4+c.size*0.6).toFixed(1)}"/>`:''}
+        ${cityIcon(c)}
+      </g></g>`;
+  }
+  for(const c of ordered){
+    const dim=m && c.id!==m.from && !m.valid.includes(c.id);
+    h+=`<g class="city lbl${dim?' dim':''}" data-city="${c.id}">
+      <text class="zh" x="${c.x}" y="${c.y+15}">${LANG==='en'?c.en:c.zh}</text>
+      <text class="tr" x="${c.x}" y="${c.y+27}">${kfmt(c.troops)}${LANG==='both'?'  '+c.en:''}</text></g>`;
+  }
+  $('#map').innerHTML=h;
+}
+
+function meter(label,val,max,shown){
+  return `<div class="stat"><div class="row"><span>${label}</span><b>${shown??fmt(val)}</b></div><div class="meter"><i style="width:${clamp(100*val/max,0,100)}%"></i></div></div>`;
+}
+
+function offRow(o,interactive){
+  const sel = UI.selOff.has(o.id);
+  const cls = interactive ? (o.acted?'done':sel?'sel':'') : 'static';
+  return `<button class="off ${cls}" ${interactive&&!o.acted?`data-off="${o.id}" aria-pressed="${sel}"`:'tabindex="-1"'}>
+    ${portrait(o,48)}
+    <span class="body">
+      <span class="hdr"><b>${esc(ZH1(o.zh,o.en))}${o.ruler?`<span class="lord">${ZH1('主君','Lord')}</span>`:''}</b><span>${LANG==='both'?esc(o.en):''}${interactive&&o.acted?ONE(' · 已行动',' · acted'):''}</span>
+        <span class="info" data-sheet="${o.id}" role="button" tabindex="0" title="${ONE('武将详情','Officer details')}">${ZH1('详','i')}</span></span>
+      ${statBars(o)}
+    </span></button>`;
+}
+
+function renderPanel(){
+  const p=$('#panel');
+  if(UI.mode){
+    const m=UI.mode, from=C(m.from);
+    const what={move:'Where should the officers go?',ship:'Which city receives the supplies?',attack:'Which city will you attack?'}[m.k];
+    p.innerHTML=`<div class="banner"><b>${what}</b><p class="hint">Click a highlighted city next to ${from.zh}.</p>
+      <div style="display:flex;flex-wrap:wrap;gap:6px">${m.valid.map(v=>`<button class="btn small" data-target="${v}"><span class="brush">${C(v).zh}</span> ${C(v).en}</button>`).join('')}</div>
+      <div class="actions" style="justify-content:flex-start"><button class="btn" data-act="cancel">Cancel</button></div></div>`;
+    return;
+  }
+  const c = UI.sel && C(UI.sel);
+  if(!c){ p.innerHTML = overviewHTML(); return; }
+  const mine = c.owner===S.player;
+  const offs = officersIn(c.id).filter(o=>o.f===c.owner && c.owner);
+  const unaffiliated = S.offs.filter(o=>!o.gone && o.f===null && o.city===c.id);
+  const met = unaffiliated.filter(o=>o.found);
+  let h = `<div class="cityhead"><span class="swatch" style="width:22px;height:22px;background:${fcol(c.owner)}"></span>
+    <div><div class="big brush">${ZH1(c.zh,c.en)}</div><div class="who">${LANG==='zh'
+       ? `${fn(c.owner)} 领`
+       : `${LANG==='both'?c.en+', ':''}held by <b>${LANG==='en'?fen(c.owner):fn(c.owner)}</b>`}</div></div>
+    <button class="btn small" style="margin-left:auto" data-act="realm">${ONE('全境','Realm')}</button></div>
+    <div class="stats">
+      ${meter(ONE('兵力','Troops'),c.troops,60000)}${meter(ONE('训练','Training'),c.train,100)}
+      ${meter(ONE('金','Gold'),c.gold,5000)}${meter(ONE('粮','Grain'),c.food,60000)}
+      ${meter(ONE('农业','Farming'),c.agri,999)}${meter(ONE('商业','Commerce'),c.comm,999)}
+      ${meter(ONE('防御','Defense'),c.def,999)}${meter(ONE('治安','Order'),c.order,100)}
+    </div>`;
+  if(mine){
+    const idle=offs.filter(o=>!o.acted).length;
+    h+=`<h2 class="sec">${ONE('武将','Officers')} <small>${ONE(`${offs.length} 人，${idle} 人可行动`,`${idle} of ${offs.length} ready`)}</small></h2>`;
+    h+= offs.length ? `<div class="offs">${offs.map(o=>offRow(o,true)).join('')}</div>` : `<p class="hint">${ONE('此城无武将驻守，调一员前来方可下令。','No officers are stationed here. Move one in to give orders.')}</p>`;
+    if(offs.length && idle) h+=`<p class="hint">${UI.selOff.size?ONE(`已选 ${UI.selOff.size} 人，请选择指令。`,`${UI.selOff.size} selected. Choose an order below.`):ONE('选择武将，然后下达指令。','Select officers, then choose an order.')} <button class="btn small" data-act="selall">${ONE('全选','Select all ready')}</button></p>`;
+    if(unaffiliated.length) h+=`<p class="rumor">${met.length?ONE(`你已见过 ${met.map(o=>o.zh).join('、')}，或可再度相邀。`,`You have met ${met.map(o=>o.en).join(', ')} here, who may yet be persuaded.`):ONE('传闻此城隐居着一位高人。','Rumours say someone of rare talent lives quietly in this city.')}</p>`;
+    h+=`<h2 class="sec">${ONE('指令','Orders')} <small>+${Math.round((c.comm*0.25+15)*(0.5+c.order/200))} ${ONE('金/月','gold/month')}</small></h2><div class="cmds">`;
+    const dis = UI.busy || S.over || !UI.selOff.size;
+    for(const k of CMDS){
+      h+=`<button class="btn cmd" data-cmd="${k.k}" ${dis?'disabled':''} title="${esc(ZH1(k.tz,k.tip))}">${LANG==='en'?'':`<span class="brush">${k.zh}</span>`}<span class="tx">${LANG==='zh'?'':k.en}${k.cost?` (${k.cost}g)`:''}<small>${esc(ZH1(k.tz,k.tip))}</small></span></button>`;
+    }
+    h+=`</div><label class="toggle"><input type="checkbox" data-auto="${c.id}" ${S.auto[c.id]?'checked':''}> ${ONE('月末由太守自动安排闲置武将','Let the governor manage idle officers here at month\'s end')}</label>`;
+  } else {
+    h+=`<h2 class="sec">${ONE('武将','Officers')} <small>${offs.length}</small></h2>`;
+    h+= offs.length?`<div class="offs">${offs.map(o=>offRow(o,false)).join('')}</div>`:`<p class="hint">${ONE('无武将，仅有守军据城。','No officers. Only a garrison guards the walls.')}</p>`;
+    const adj = NB[c.id].filter(n=>C(n).owner===S.player);
+    h+= adj.length ? `<p class="hint">${ONE(`与你的 ${adj.map(a=>C(a).zh).join('、')} 接壤，选择该城即可出征。`,`Borders your ${adj.map(a=>C(a).en).join(', ')}. Select that city to march here.`)}</p>` : `<p class="hint">${ONE('与你的领地不相邻。','Not adjacent to any of your cities.')}</p>`;
+  }
+  h+=`<h2 class="sec">${ONE('道路','Roads')} <small>${ONE('相邻城池','neighbouring cities')}</small></h2><div style="display:flex;flex-wrap:wrap;gap:6px">${NB[c.id].map(n=>`<button class="btn small" data-city="${n}"><span class="swatch" style="background:${fcol(C(n).owner)}"></span>${cnm(C(n))}</button>`).join('')}</div>`;
+  p.innerHTML=h;
+}
+
+function overviewHTML(){
+  const cs=cityList(S.player);
+  if(UI.roster) return rosterHTML();
+  return `<h2 class="sec" style="margin-top:0">Your realm <small>click a city</small>
+    <button class="btn small" data-act="roster">武将一览 Officers</button></h2>
+  <table class="clist"><thead><tr><th>City</th><th class="num">Troops</th><th class="num">Gold</th><th class="num">Grain</th><th class="num">Ready</th></tr></thead><tbody>
+  ${cs.map(c=>{const o=officersIn(c.id).filter(x=>x.f===S.player);return `<tr data-city="${c.id}"><td><span class="brush" style="font-size:18px">${c.zh}</span> ${c.en}${isFront(c.id,S.player)?' <small style="color:var(--bad)">front</small>':''}</td><td class="num">${fmt(c.troops)}</td><td class="num">${fmt(c.gold)}</td><td class="num">${kfmt(c.food)}</td><td class="num">${o.filter(x=>!x.acted).length}/${o.length}</td></tr>`}).join('')}
+  </tbody></table>
+  <p class="hint" style="margin-top:12px">Tip: develop commerce early, keep grain ahead of your army's appetite, and search for wandering heroes before your rivals do.</p>`;
+}
+
+function rosterHTML(){
+  const list = facOffs(S.player).slice().sort((a,b)=>(b.lead+b.war+b.int+b.pol)-(a.lead+a.war+a.int+a.pol));
+  const free = S.offs.filter(o=>!o.gone && o.f===null && o.found && cityList(S.player).some(c=>c.id===o.city));
+  return `<h2 class="sec" style="margin-top:0">武将一览 <small>${list.length} officers, strongest first</small>
+    <button class="btn small" data-act="realm">Back</button></h2>
+    <div class="offs">${list.map(o=>`<button class="off static">${portrait(o,48)}
+      <span class="body"><span class="hdr"><b>${esc(o.zh)}${o.ruler?'<span class="lord">主君</span>':''}</b>
+        <span>${esc(o.en)} · ${C(o.city).zh}${o.acted?' · acted':''}</span>
+        <span class="info" data-sheet="${o.id}" role="button" tabindex="0">详</span></span>
+      ${statBars(o)}</span></button>`).join('')}</div>
+    ${free.length?`<h2 class="sec">在野 Unaffiliated, known to you <small>in your cities</small></h2>
+      <div class="offs">${free.map(o=>`<button class="off static">${portrait(o,48)}
+        <span class="body"><span class="hdr"><b>${esc(o.zh)}</b><span>${esc(o.en)} · ${C(o.city).zh}</span>
+        <span class="info" data-sheet="${o.id}" role="button" tabindex="0">详</span></span>${statBars(o)}</span></button>`).join('')}</div>`:''}`;
+}
+
+function renderFactions(){
+  const fs=Object.keys(S.fac).map(k=>({k,n:cityList(k).length})).sort((a,b)=>b.n-a.n);
+  const empty=cityList(null).length;
+  $('#factions').innerHTML = fs.map(({k,n})=>`<span class="f${S.fac[k].dead?' dead':''}${k===S.player?' me':''}"><span class="swatch" style="background:${fcol(k)}"></span>${LANG==='en'?S.fac[k].en:S.fac[k].name} ${n}</span>`).join('') + (empty?`<span class="f"><span class="swatch" style="background:${fcol(null)}"></span>${ONE('无主','Ungoverned')} ${empty}</span>`:'');
+}
+
+function renderLog(){
+  $('#logbox').innerHTML = `<h3>Chronicle</h3>` + S.log.slice(0,40).map(l=>`<div class="${l.cls||''}"><span class="t">${l.t}</span>${esc(l.m)}</div>`).join('');
+}
+
+/* ============ EVENTS ============ */
+document.addEventListener('click',e=>{
+  if(!S) return;
+  if(e.target.closest('#modalroot')) return;
+  const t=e.target;
+  const act=t.closest('[data-act]');
+  if(act){
+    const a=act.dataset.act;
+    if(a==='endturn') endTurn();
+    else if(a==='help') helpModal();
+    else if(a==='menu') menuModal();
+    else if(a==='cancel'){ UI.mode=null; render(); }
+    else if(a==='realm'){ UI.sel=null; UI.roster=false; UI.selOff.clear(); render(); }
+    else if(a==='roster'){ UI.sel=null; UI.roster=true; render(); }
+    else if(a==='selall'){ officersIn(UI.sel).filter(o=>o.f===S.player&&!o.acted).forEach(o=>UI.selOff.add(o.id)); render(); }
+    return;
+  }
+  const tg=t.closest('[data-target]');
+  if(tg && UI.mode){ pickTarget(tg.dataset.target); return; }
+  const cmd=t.closest('[data-cmd]'); if(cmd){ runCmd(cmd.dataset.cmd); return; }
+  const lg=t.closest('[data-lang]'); if(lg){ setLang(lg.dataset.lang); return; }
+  const sh=t.closest('[data-sheet]'); if(sh){ officerSheet(+sh.dataset.sheet); return; }
+  const off=t.closest('[data-off]');
+  if(off){ const id=+off.dataset.off; UI.selOff.has(id)?UI.selOff.delete(id):UI.selOff.add(id); renderPanel(); return; }
+  const city=t.closest('[data-city]');
+  if(city){
+    const id=city.dataset.city;
+    if(UI.mode){ if(UI.mode.valid.includes(id)) pickTarget(id); return; }
+    if(UI.sel!==id){ UI.sel=id; UI.roster=false; UI.selOff.clear(); }
+    render();
+  }
+});
+document.addEventListener('change',e=>{
+  const a=e.target.closest('[data-auto]');
+  if(a && S){ S.auto[a.dataset.auto]=a.checked; save(); }
+});
+document.addEventListener('keydown',e=>{
+  if(!S) return;
+  if(e.key==='Escape'){ if($('#modalroot').innerHTML) return; if(UI.mode){UI.mode=null;render();} }
+  if((e.key==='Enter'||e.key===' ') && e.target.matches && e.target.matches('g.city')){ e.preventDefault(); e.target.dispatchEvent(new MouseEvent('click',{bubbles:true})); }
+});
+
+/* ============ BOOT ============ */
+(function boot(){
+  LAND_D = buildCoast();
+  previewScenario(TITLE_SC);
+  titleScreen();
+})();
+</script>
+</body>
+</html>
