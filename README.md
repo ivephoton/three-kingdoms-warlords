@@ -2,9 +2,9 @@
 
 A Three Kingdoms grand-strategy game that runs entirely in one HTML page. No build step, no server, no dependencies.
 
-**[▶ Play it](https://ivephoton.github.io/three-kingdoms-warlords/)**
+![The campaign map](docs/map.webp)
 
-![The campaign map](art/map-terrain.webp)
+![An army marches out](docs/march.webp)
 
 ## What it is
 
@@ -23,22 +23,26 @@ You take one of the warlords of the late Han and try to unite all 40 cities. Eve
 - **Economy** — each city keeps its own gold and grain. Commerce pays monthly, the harvest comes in each July, and armies that outrun their grain desert.
 - **Battle** — up to three officers per side, twelve rounds, six tactics: 突击 charge, 齐射 volley, 火计 fire attack, 坚守 hold, 单挑 duel, 撤退 retreat. Fire attacks turn on the intellect gap between commanders; duels on the gap between champions.
 - **River war** — the seven Yangtze cities punish armies with no fleet: lower training, and far more dangerous enemy fire attacks. This is how Cao Cao's fleet burned at Red Cliffs.
-- **Terrain** — the battle backdrop follows the ground you are fighting over, and roads are routed with A* across a cost map derived from the terrain, so they follow valleys instead of cutting over ridges.
+- **Terrain** — the battle backdrop follows the ground you are fighting over, and the roads are part of the painted landscape: routed with A* over the finished map's own ridges, snow and water, then drawn into the ground. Armies march along them.
+- **Films** — short scenes play when an army sets out, a fleet sails, a city is besieged, taken or lost, and when the realm is united. Any key or tap skips; the Game menu turns the films or their sound off.
 
-Chinese, English and bilingual interfaces, switchable at any time from the header.
+Chinese or English, switchable at any time. The chronicle and battle reports are stored in both, so switching retranslates everything already on screen.
 
 ## The artwork
 
-Every image was generated locally with [ComfyUI](https://github.com/comfyanonymous/ComfyUI) using **Qwen-Image 2512** plus the 4-step Lightning LoRA, on a single RTX 4080.
+Everything was generated locally with [ComfyUI](https://github.com/comfyanonymous/ComfyUI) on a single RTX 4080: stills with **Qwen-Image 2512** and its 4-step Lightning LoRA, films with **MiniMax H3** image-to-video and its 8-step turbo LoRA.
 
 | | count | notes |
 |---|---|---|
 | Officer portraits | 105 | prompted from each figure's description in the novel — Guan Yu's beard and ruddy face, Xiahou Dun's eyepatch, Zhou Tai's scars, Gan Ning's belt bells, Pang Tong's plainness |
-| City vignettes | 40 | one per city, each matched to its real setting — Wuwei's desert garrison, Xiangyang's broad moat, Wu's canals, Jianning's southern stockade |
+| Walled cities on the map | 40 | one model per city, cut out and set on the terrain |
+| City views | 40 | one per city, each matched to its real setting — Wuwei's desert garrison, Xiangyang's broad moat, Wu's canals, Jianning's southern stockade |
 | Battle backdrops | 7 | plain, mountain, river, siege, winter steppe, mountain pass, night camp |
-| Title art + map | 3 | key art, photoreal relief terrain, ocean |
+| Campaign map | 1 | a height field with the real rivers, ranges and coast, repainted by image-to-image |
+| Films | 8 | five seconds each, with sound |
+| Title art | 1 | |
 
-Total, after conversion to WebP: about 4 MB.
+Images are WebP, films H.264.
 
 ## Running it
 
@@ -54,4 +58,4 @@ Progress autosaves to `localStorage` at the start of each month.
 
 ## Credits
 
-Game design and code written with [Claude](https://claude.ai). Artwork generated with Qwen-Image 2512 in ComfyUI. The historical and literary detail comes from the *Records of the Three Kingdoms* and *Romance of the Three Kingdoms*; all artwork here is original.
+Game design and code written with [Claude](https://claude.ai). Artwork generated with Qwen-Image 2512 and MiniMax H3 in ComfyUI. The historical and literary detail comes from the *Records of the Three Kingdoms* and *Romance of the Three Kingdoms*; all artwork here is original.
