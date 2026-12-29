@@ -444,6 +444,20 @@ svg .m-hit{font-family:"Ma Shan Zheng","KaiTi",serif;font-size:40px;text-anchor:
   .fx{display:none}
   .cut,.cut .still,.cutcap{animation:none}
 }
+/* battle stage: films play behind the title of the battle window */
+.hero.battle{height:clamp(210px,38vh,350px)}
+.hero.battle video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .28s}
+.hero.battle.loop .bloop,.hero.battle.film .bfilm{opacity:1}
+.hero.battle{position:sticky;top:-2px;z-index:6}
+.hero.battle.live .cap .sub{display:none}
+.hero.battle.live .cap h2{font-size:17px}
+.hero.battle.live .rays,.hero.battle.live .smoke{display:none}
+.hero.battle.live .scrim{background:linear-gradient(180deg,rgba(8,6,4,.25),rgba(8,6,4,0) 30%,rgba(8,6,4,0) 62%,rgba(8,6,4,.8))}
+.bcall{position:absolute;left:0;right:0;top:34%;text-align:center;font-size:clamp(44px,9vw,76px);line-height:1;color:#ffe9b4;
+  text-shadow:0 0 26px rgba(190,40,20,.95),0 3px 10px #000;opacity:0;pointer-events:none}
+.bcall.on{animation:bcall 1.25s cubic-bezier(.2,.8,.3,1) both}
+@keyframes bcall{0%{opacity:0;transform:scale(2.1)}18%{opacity:1;transform:scale(1)}70%{opacity:1;transform:scale(1.03)}100%{opacity:0;transform:scale(1.1)}}
+@media (min-width:561px){.hero.battle{height:clamp(190px,33vh,340px)}.hero.battle ~ .blog{height:clamp(70px,11vh,150px)}}
 /* cutscenes */
 .cut{position:fixed;inset:0;z-index:200;background:#050403;display:flex;align-items:center;justify-content:center;overflow:hidden;
   animation:cutin .45s ease-out both;cursor:pointer}
@@ -501,14 +515,27 @@ svg .m-hit{font-family:"Ma Shan Zheng","KaiTi",serif;font-size:40px;text-anchor:
   .realm{margin-left:0}
 }
 @media (max-width:560px){
-  .bgrid{grid-template-columns:1fr}
-  .vs{padding-top:0}
+  .bgrid{grid-template-columns:1fr 1fr;gap:6px}
+  .bgrid .vs{grid-column:1/-1;grid-row:1;padding:0;display:flex;justify-content:center;align-items:baseline;gap:8px}
+  .bgrid .vs .brush{font-size:19px}
+  .side{padding:5px 8px;border-top-width:3px}
+  .side h3{font-size:19px}
+  .side .crew{gap:5px;margin:5px 0 0}
+  .side .cm small{display:none}
+  .side .cm b{font-size:11px}
+  .side .cm .port,.side .cm:first-child .port{width:42px!important;height:50px!important}
+  .side .lbl{margin-top:3px;font-size:12px}
+  .dmg{font-size:24px}
+  .tactics .cmd{padding:5px 8px;min-height:44px}
+  .tactics .cmd .brush{font-size:19px}
   .tactics{grid-template-columns:repeat(2,1fr)}
   .stats{grid-template-columns:1fr}
   .titlehead .huge{font-size:44px}
   .blog{height:118px}
   .hero.title{height:230px}
-  .hero.battle{height:150px}
+  .hero.battle{height:56vw}
+  .modal .blog{height:74px;margin-top:6px}
+  .hero.battle{margin-bottom:6px}
   .realm{gap:10px 16px}
   .off .info{padding:4px 9px}
   .modal{padding:14px}
@@ -1032,7 +1059,7 @@ function tacMult(t,me,opp,L){
     case 'volley': return 0.95;
     case 'hold': me.morale=Math.min(100,me.morale+5); return 0.4;
     case 'fire':
-      if(Math.random()<fireChance(me,opp)){ opp.morale-=10; L.push({m:L2(`🔥 ${fn(me.fid)}军火计得手，敌阵陷入火海！`,`🔥 ${fen(me.fid)}'s fire attack sets the enemy ablaze!`)}); return 2.1; }
+      if(Math.random()<fireChance(me,opp)){ opp.morale-=10; L.push({m:L2(`🔥 ${fn(me.fid)}军火计得手，敌阵陷入火海！`,`🔥 ${fen(me.fid)}'s fire attack sets the enemy ablaze!`), fire:me.fid}); return 2.1; }
       me.morale-=4; L.push({m:L2(`${fn(me.fid)}军火计未成。`,`${fen(me.fid)}'s fire attack fizzles out.`)}); return 0.15;
   }
   return 1;
@@ -1056,7 +1083,7 @@ function doDuel(ch,op){
   ws.morale=Math.min(100,ws.morale+20); ls.morale-=30;
   ls.troops -= Math.round(ls.troops*0.05);
   const bouts=ri(3,40);
-  L.push({m:L2(`⚔ ${a.zh}（武${a.war}）与${d.zh}（武${d.war}）单挑，大战 ${bouts} 回合，${w.zh}击退${l.zh}！`,`⚔ ${a.en} (${a.war}) duels ${d.en} (${d.war}). After ${bouts} bouts, ${w.en} drives ${l.en} from the field!`), big:true});
+  L.push({m:L2(`⚔ ${a.zh}（武${a.war}）与${d.zh}（武${d.war}）单挑，大战 ${bouts} 回合，${w.zh}击退${l.zh}！`,`⚔ ${a.en} (${a.war}) duels ${d.en} (${d.war}). After ${bouts} bouts, ${w.en} drives ${l.en} from the field!`), big:true, duel:[a,d,w]});
   return L;
 }
 
@@ -1464,7 +1491,8 @@ function openModal(html, cls=''){
   setTimeout(()=>{ const b=m.querySelector('button:not(:disabled)'); if(b) b.focus(); },30);
   return m;
 }
-function closeModal(){ $('#modalroot').innerHTML=''; }
+function closeModal(){
+  document.querySelectorAll('.hero.battle video').forEach(v=>{ v.onerror=v.onended=null; v.pause(); v.removeAttribute('src'); v.load(); }); $('#modalroot').innerHTML=''; }
 function flash(msg){
   const m=openModal(`<p style="margin:0 0 4px">${esc(msg)}</p><div class="actions"><button class="btn">${ONE('知道了','OK')}</button></div>`);
   m.querySelector('button').onclick=closeModal;
@@ -1541,12 +1569,18 @@ function interactiveBattle(b, title, to){
           :k==='retreat'&&!canRetreat?ONE('无处可退','Nowhere to fall back to'):ONE(t.tz,t.tip);
         return `<button class="btn cmd" data-t="${k}" ${dis?'disabled':''} title="${esc(tip)}">${LANG==='en'?'':`<span class="brush">${t.zh}</span>`}<span class="tx">${LANG==='en'?t.en:''}<small>${esc(tip)}</small></span></button>`;
       }).join('')}</div>`;
-      ctl.querySelectorAll('[data-t]').forEach(btn=>btn.onclick=()=>{
+      ctl.querySelectorAll('[data-t]').forEach(btn=>btn.onclick=async()=>{
         const mine=btn.dataset.t;
         const theirs=aiTactic(foe,me,P==='A');
-        if(mine==='duel'||theirs==='duel') fx('slash');
-        else if(mine==='fire'||theirs==='fire') fx('fire');
-        addLog(P==='A'?doRound(b,mine,theirs):doRound(b,theirs,mine));
+        ctl.querySelectorAll('button').forEach(x=>x.disabled=true);
+        const L=P==='A'?doRound(b,mine,theirs):doRound(b,theirs,mine);
+        const duel=(L.find(x=>x.duel)||{}).duel, burnt=L.find(x=>x.fire), t=terrainOf(to);
+        if(duel) await cutscene('b-duel', {title:L2(`${duel[0].zh} 对 ${duel[1].zh}`,`${duel[0].en} vs ${duel[1].en}`),
+          sub:L2('两军阵前，一决胜负','Before both armies, champion against champion'), offs:[duel[0],duel[1]], colour:fcol(me.fid)});
+        else if(mine!=='duel' && theirs!=='duel')
+          await stageFilm(m, battleFilm(t,mine,theirs,L), burnt&&mine!=='fire' ? ONE('敌军火计','Enemy fire') : ONE(TACT[mine].zh,TACT[mine].en), t==='river');
+        if(duel) fx('slash'); else if(burnt) fx('fire');
+        addLog(L);
         draw();
       });
     };
@@ -1744,6 +1778,33 @@ function terrainOf(cid){
   }
   return 'plain';
 }
+// which film shows this round, seen from the player's side
+function battleFilm(t, mine, theirs, L){
+  const river = t==='river';
+  if(mine==='retreat'||theirs==='retreat') return 'retreat';
+  if(L.some(x=>x.fire)) return river?'rfire':'fire';
+  if(river) return mine==='volley' ? 'rvolley' : 'rmelee';
+  if(mine==='charge') return t==='siege'||t==='pass' ? 'storm' : 'charge';
+  if(mine==='volley'||mine==='hold') return mine;
+  return 'melee';
+}
+// Plays a battle film inside the battle window. Resolves at the moment of impact, so losses land with the blow;
+// the film itself runs on until it ends or the next order replaces it.
+function stageFilm(m, key, call, river){
+  const hero=m.querySelector('.hero.battle'), v=hero&&hero.querySelector('.bfilm'), loop=hero&&hero.querySelector('.bloop');
+  if(!v || !CUT_ON || calm()) return Promise.resolve(false);
+  return new Promise(res=>{
+    let hit=false; const land=ok=>{ if(!hit){ hit=true; res(ok); } };
+    const c=hero.querySelector('.bcall'); c.textContent=call; c.classList.remove('on'); void c.offsetWidth; c.classList.add('on');
+    hero.classList.add('live');
+    v.onplaying=()=>{ hero.classList.add('film'); setTimeout(()=>land(true),1100); };
+    v.onended=v.onerror=()=>{ hero.classList.remove('film'); land(false); };
+    v.src=CUT_DIR+'b-'+key+'.mp4'; v.muted=!CUT_SND; v.volume=.7;
+    const p=v.play(); if(p&&p.catch) p.catch(()=>{ v.muted=true; const q=v.play(); if(q&&q.catch) q.catch(()=>land(false)); });
+    setTimeout(()=>land(false),2500);                     // slow network: do not hold the battle up
+    if(!loop.src){ loop.src=CUT_DIR+(river?'b-rmelee':'b-melee')+'.mp4'; loop.onplaying=()=>hero.classList.add('loop'); const q=loop.play(); if(q&&q.catch) q.catch(()=>{}); }
+  });
+}
 function heroBattle(cid, title, sub){
   const t = terrainOf(cid);
   let emb='';
@@ -1753,8 +1814,9 @@ function heroBattle(cid, title, sub){
     emb+=`<i style="left:${l}%;animation-duration:${d}s;animation-delay:-${dl}s;--dx:${dx}px"></i>`;
   }
   return `<div class="hero battle"><div class="img" style="background-image:url('${ART}bg-${t}.webp')"></div>
+    <video class="bloop" muted loop playsinline preload="none"></video><video class="bfilm" playsinline preload="none"></video>
     <div class="rays"></div><div class="smoke"></div><div class="emb">${emb}</div>
-    <div class="scrim"></div><div class="terr">${tx(TERRNAME[t])}</div>
+    <div class="scrim"></div><div class="bcall brush" aria-hidden="true"></div><div class="terr">${tx(TERRNAME[t])}</div>
     <div class="cap"><h2>${title}</h2><p class="sub">${sub}</p></div></div>`;
 }
 function fx(kind){
