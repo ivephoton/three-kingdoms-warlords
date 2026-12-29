@@ -26,7 +26,7 @@ You take one of the warlords of the late Han and try to unite all 40 cities. Eve
 - **Battle** — up to three officers per side, twelve rounds, six tactics: 突击 charge, 齐射 volley, 火计 fire attack, 坚守 hold, 单挑 duel, 撤退 retreat. Fire attacks turn on the intellect gap between commanders; duels on the gap between champions.
 - **River war** — the seven Yangtze cities punish armies with no fleet: lower training, and far more dangerous enemy fire attacks. This is how Cao Cao's fleet burned at Red Cliffs.
 - **Terrain** — the battle backdrop follows the ground you are fighting over, and the roads are part of the painted landscape: routed with A* over the finished map's own ridges, snow and water, then drawn into the ground. Armies march along them.
-- **Films** — short scenes play when an army sets out, a fleet sails, a city is besieged, taken or lost, and when the realm is united. Each battle order plays its own fighting film in the battle window (cavalry breaking a shield line, massed archery, fire attack, storming the walls, river boarding, the burning fleet), and a duel fills the screen. Any key or tap skips the full-screen ones; the Game menu turns the films or their sound off.
+- **Films** — short scenes play when an army sets out, a fleet sails, a city is besieged, taken or lost, and when the realm is united. Each battle order plays its own fighting film in the battle window (cavalry breaking a shield line, massed archery, fire attack, storming the walls, river boarding, the burning fleet), and a duel fills the screen. Ending the month replays every order you gave, scene by scene, then shows the new month's season and any disaster or windfall. Any key or tap skips the full-screen ones; the Game menu turns the films or their sound off.
 
 Chinese or English, switchable at any time. The chronicle and battle reports are stored in both, so switching retranslates everything already on screen.
 
@@ -42,6 +42,7 @@ Everything was generated locally with [ComfyUI](https://github.com/comfyanonymou
 | Battle backdrops | 7 | plain, mountain, river, siege, winter steppe, mountain pass, night camp |
 | Campaign map | 1 | a height field with the real rivers, ranges and coast, repainted by image-to-image |
 | Battle films | 11 | melee, charge, volley, hold, fire, storm, retreat, three river versions, duel |
+| Month-end scenes | 18 | ten kinds of order, four seasons, harvest, locusts, flood, unrest |
 | Story films | 8 | five seconds each, with sound |
 | Title art | 1 | |
 

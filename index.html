@@ -442,8 +442,25 @@ svg .m-hit{font-family:"Ma Shan Zheng","KaiTi",serif;font-size:40px;text-anchor:
   .hero .img,.hero.title .hz,.hero.title .en,.side.hit,.dmg,.fx.fire,.fx.slash::after,svg .mfx *{animation:none!important}
   svg .mfx{display:none}
   .fx{display:none}
-  .cut,.cut .still,.cutcap{animation:none}
+  .cut,.cut .still,.reel .still,.cutcap{animation:none!important}
 }
+/* the month in pictures */
+.reel video{transition:opacity .3s}
+.reel video.show{opacity:1}
+.reel .cuttxt p{margin-top:4px}
+.dots{position:absolute;top:max(24px,env(safe-area-inset-top));left:22px;display:flex;gap:6px}
+.dots i{width:22px;height:3px;border-radius:2px;background:rgba(246,231,193,.28)}
+.dots .past{background:rgba(246,231,193,.6)}
+.dots .now{background:#f0c85a}
+@media (max-width:560px){.dots i{width:14px}}
+/* paintings: slow camera moves */
+.reel .still{animation:none;inset:-1px}
+.reel .pan0{animation:panA 4.2s ease-out both,cutin .5s both}
+.reel .pan1{animation:panB 4.2s ease-out both,cutin .5s both}
+.reel .pan2{animation:panC 4.2s ease-out both,cutin .5s both}
+@keyframes panA{from{transform:scale(1.02)}to{transform:scale(1.16)}}
+@keyframes panB{from{transform:scale(1.16) translateX(-3%)}to{transform:scale(1.12) translateX(3%)}}
+@keyframes panC{from{transform:scale(1.18) translateY(2.5%)}to{transform:scale(1.04)}}
 /* battle stage: films play behind the title of the battle window */
 .hero.battle{height:clamp(210px,38vh,350px)}
 .hero.battle video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .28s}
@@ -999,7 +1016,8 @@ function aiDomestic(c,f,quiet=true){
     else if(Math.random()<0.12) k='search';
     else { const r=Math.random(); k = r<0.4?'comm': r<0.75?'farm': front?'wall':'comm'; }
     let m = domestic(c,o,k);
-    if(m===null) m = domestic(c,o,c.train<100?'drill':'search');
+    let used=k; if(m===null){ used=c.train<100?'drill':'search'; m = domestic(c,o,used); }
+    if(m && f===S.player && o.acted) note(m.big?'talent':used, m.m||m, [o]);
     if(m && m.big) log(m.m, f===S.player?'good':'');
     else if(m && !quiet) log(m.m||m);
   }
@@ -1024,14 +1042,16 @@ function nextMonth(){
     if(!c.owner){ c.troops = Math.min(c.troops+200, 3000); }
   }
   if(S.month===7) log(L2('七月秋收，各城粮草入仓。','The autumn harvest is gathered in every city.'),'good');
-  if(Math.random()<0.18) randomEvent();
+  if(Math.random()<0.18){ randomEvent(); EVENTM=S.log[0].m; }
   S.offs.forEach(o=>o.acted=false);
 }
 
+let EVENT=null, EVENTM=null;   // film for this month's event, when it struck the player
 function randomEvent(){
   const c = pick(allCities());
   const mine = c.owner===S.player;
   const r = Math.random();
+  if(mine) EVENT = r<.25?'locust':r<.45?'flood':r<.7?'harvest':r<.9?'comm':'unrest';
   if(r<0.25){ c.agri=Math.round(c.agri*0.85); c.food=Math.round(c.food*0.8); log(L2(`${c.zh}蝗灾肆虐，田地与粮仓受损。`,`Locusts swarm over ${c.en}. Fields and granaries suffer.`), mine?'bad':''); }
   else if(r<0.45){ c.def=Math.round(c.def*0.88); c.agri=Math.round(c.agri*0.9); log(L2(`${c.zh}一带洪水泛滥，冲毁城墙与农田。`,`The river floods near ${c.en}, damaging walls and farms.`), mine?'bad':''); }
   else if(r<0.7){ c.food+=2500; log(L2(`${c.zh}五谷丰登，仓廪充实。`,`A bumper crop fills the granaries of ${c.en}.`), mine?'good':''); }
@@ -1292,6 +1312,8 @@ async function endTurn(){
   if(UI.busy || S.over) return;
   UI.busy=true; UI.ai=true; UI.mode=null; UI.selOff.clear(); render();
   for(const c of cityList(S.player)) if(S.auto[c.id]) aiDomestic(c,S.player,false);
+  const done=S.tasks||[]; S.tasks=[];
+  await reel(taskScenes(done));
   const order = shuffle(Object.keys(S.fac).filter(f=>f!==S.player && !S.fac[f].dead));
   for(const f of order){
     if(S.over) break;
@@ -1301,7 +1323,17 @@ async function endTurn(){
     render();
     await sleep(40);
   }
-  if(!S.over){ nextMonth(); save(); }
+  if(!S.over){
+    const sum=k=>cityList(S.player).reduce((n,c)=>n+c[k],0), g0=sum('gold'), f0=sum('food');
+    EVENT=null; nextMonth(); save(); render();
+    const dg=sum('gold')-g0, df=sum('food')-f0, sg=n=>(n<0?'−':'+')+fmt(Math.abs(n));
+    const MN=['January','February','March','April','May','June','July','August','September','October','November','December'];
+    const turn=[{key:['spring','summer','autumn','winter'][Math.floor((S.month-1)/3)], hold:3400, title:L2(`${S.year}年 ${S.month}月`,`${MN[S.month-1]} ${S.year}`),
+      lines:[L2(`金 ${sg(dg)}　粮 ${sg(df)}`,`Gold ${sg(dg)}, grain ${sg(df)}`)]}];
+    if(S.month===7) turn.push({key:'harvest', title:L2('秋收','Harvest'), lines:[L2('各城粮草入仓。','Grain fills every granary.')]});
+    if(EVENT && !(EVENT==='harvest'&&S.month===7)) turn.push({key:EVENT, title:{locust:L2('蝗灾','Locusts'),flood:L2('洪水','Flood'),harvest:L2('丰年','Bumper crop'),comm:L2('商队','Caravans'),unrest:L2('黄巾之乱','Unrest')}[EVENT], lines:[EVENTM]});
+    await reel(turn);
+  }
   UI.busy=false; UI.ai=false;
   if(UI.sel && !S.cities[UI.sel]) UI.sel=null;
   render();
@@ -1326,6 +1358,7 @@ function runCmd(k){
     const m = domestic(c,o,k);
     if(m===null){ const K=CMDS.find(x=>x.k===k); log(L2(`${c.zh}金不足，${K.zh}需金 ${K.cost}。`,`Not enough gold in ${c.en}. ${K.en} costs ${K.cost}.`),'bad'); break; }
     log(m.m||m, m.cls||'');
+    if(o.acted) note(m.big?'talent':k, m.m||m, [o]);
     did++;
   }
   UI.selOff.clear(); render();
@@ -1337,7 +1370,8 @@ function pickTarget(cid){
   const offs = selectedOfficers();
   if(m.k==='move'){
     offs.forEach(o=>{o.city=cid; o.acted=true;});
-    log(L2(`${zj(offs)}由${C(m.from).zh}移驻${C(cid).zh}。`,`${ej(offs)} moved from ${C(m.from).en} to ${C(cid).en}.`));
+    const mv=L2(`${zj(offs)}由${C(m.from).zh}移驻${C(cid).zh}。`,`${ej(offs)} moved from ${C(m.from).en} to ${C(cid).en}.`);
+    log(mv); note('move',mv,offs);
     UI.mode=null; UI.selOff.clear(); UI.sel=cid; render();
   } else if(m.k==='ship') openShip(m.from,cid,offs[0]);
   else openAttack(m.from,cid,offs.slice(0,3));
@@ -1434,7 +1468,8 @@ function openShip(from,to,o){
     c.gold-=g; t.gold+=g; c.food-=f; t.food+=f;
     const trainNow=c.train; c.troops-=tr; addTroops(t,tr,trainNow);
     o.acted=true;
-    log(L2(`${o.zh}将金 ${fmt(g)}、粮 ${fmt(f)}、兵 ${fmt(tr)} 送抵${t.zh}。`,`${o.en} delivered ${fmt(g)} gold, ${fmt(f)} grain and ${fmt(tr)} troops to ${t.en}.`));
+    const sm=L2(`${o.zh}将金 ${fmt(g)}、粮 ${fmt(f)}、兵 ${fmt(tr)} 送抵${t.zh}。`,`${o.en} delivered ${fmt(g)} gold, ${fmt(f)} grain and ${fmt(tr)} troops to ${t.en}.`);
+    log(sm); note('ship',sm,[o]);
     closeModal(); UI.mode=null; UI.selOff.clear(); render();
   };
 }
@@ -1634,6 +1669,7 @@ function helpModal(){
   <p><b>战争：</b>最多三员武将出征邻城，每回合选择一种战法。突击伤敌重而自损亦多，坚守减伤并恢复士气，火计取决于双方智力差，单挑可大幅左右士气。击溃敌军兵力或士气即胜；十二回合内未能取胜，攻方须退兵。</p>
   <p><b>水战：</b>沿江诸城（江州、江陵、江夏、柴桑、庐江、建业、吴）易守难攻。不习水战的势力进攻时训练下降，且易遭火计，据有三座沿江城池后方可免除。曹操的船队正是因此焚于赤壁。</p>
   <p><b>委任：</b>在城池面板勾选太守自动安排，闲置武将便会在月末自行处理内政。</p>
+  <p><b>每月纪事：</b>结束本月后，当月下达的每项任务会逐一演出。点画面看下一段，也可全部跳过，或在「游戏」菜单中关闭。</p>
   <p>每月初自动保存于本浏览器。</p>`;
   const en=`<h2>How to play</h2>
   <p class="sub">Unite all ${TOTAL} cities under your banner.</p>
@@ -1644,6 +1680,7 @@ function helpModal(){
   <p><b>War:</b> march on a neighbouring city with up to 3 officers. Each round choose a tactic. Charge hits hard but exposes you, Hold protects and restores morale, Fire depends on the INT gap, and a Duel between champions can swing morale. Break the enemy's troops or morale to win. Attackers who fail within 12 rounds must withdraw.</p>
   <p><b>River battles:</b> the cities along the Yangtze (Jiangzhou, Jiangling, Jiangxia, Chaisang, Lujiang, Jianye, Wu) are hard to take for armies without a fleet. Other powers suffer lower training and more dangerous enemy fire attacks there, until they hold 3 river cities. This is how Cao Cao's fleet burned at Red Cliffs.</p>
   <p><b>Delegate:</b> let the governor manage a city to have its idle officers handle development automatically at month's end.</p>
+  <p><b>The month in pictures:</b> when you end the month, every order you gave plays out on film. Tap for the next scene, skip them all, or turn them off in the Game menu.</p>
   <p>The game autosaves in this browser at the start of each month.</p>`;
   const m=openModal(`${ONE(zh,en)}
   <div class="actions"><button class="btn seal">${ONE('明白了','Got it')}</button></div>`);
@@ -1656,11 +1693,14 @@ function menuModal(){
       <button class="btn" id="msave">${ONE('立即保存','Save now')}</button>
       <button class="btn" id="mnew">${ONE('重新开始','Start a new game')}</button>
       <button class="btn" id="mcut"></button>
+      <button class="btn" id="mmon"></button>
       <button class="btn" id="msnd"></button>
       <button class="btn seal" id="mclose">${ONE('返回战局','Back to the war')}</button></div>`);
   m.querySelector('#msave').onclick=()=>{ save(); m.querySelector('#msave').textContent=ONE('已保存','Saved'); };
   const lab=()=>{ m.querySelector('#mcut').textContent=ONE(`过场动画：${CUT_ON?'开':'关'}`,`Cutscenes: ${CUT_ON?'on':'off'}`);
     m.querySelector('#msnd').textContent=ONE(`动画声音：${CUT_SND?'开':'关'}`,`Cutscene sound: ${CUT_SND?'on':'off'}`); };
+  const lab2=()=>{ m.querySelector('#mmon').textContent=ONE(`每月任务动画：${MON_ON?'开':'关'}`,`Month-end films: ${MON_ON?'on':'off'}`); };
+  lab2(); m.querySelector('#mmon').onclick=()=>{ MON_ON=!MON_ON; try{localStorage.setItem('luanshi_mon',MON_ON?'1':'0');}catch(e){} lab2(); };
   lab();
   m.querySelector('#mcut').onclick=()=>{ CUT_ON=!CUT_ON; try{localStorage.setItem('luanshi_cut',CUT_ON?'1':'0');}catch(e){} lab(); };
   m.querySelector('#msnd').onclick=()=>{ CUT_SND=!CUT_SND; try{localStorage.setItem('luanshi_snd',CUT_SND?'1':'0');}catch(e){} lab(); };
@@ -1857,6 +1897,60 @@ function cutscene(kind, {title, sub, offs=[], colour='#b8352a'}={}){
     v.onended=end; v.onerror=still;
     let p; try{ p=v.play(); }catch(e){ still(); }
     if(p && p.catch) p.catch(()=>{ if(done) return; v.muted=true; const q=v.play(); if(q&&q.catch) q.catch(still); });
+  });
+}
+// ---- the month in pictures: every order given this month plays its own film when the month ends
+const MON_FILM=false;                          // true once cut/t-*.mp4 exist; until then the paintings play with a moving camera
+let MON_ON=true; try{ MON_ON=localStorage.getItem('luanshi_mon')!=='0'; }catch(e){}
+const TASKNAME = {farm:L2('开垦','Breaking new ground'), comm:L2('商业','Trade'), wall:L2('筑城','Raising the walls'), order:L2('治安','On patrol'),
+  draft:L2('征兵','Recruiting'), drill:L2('训练','Drilling the troops'), search:L2('寻访','The search'), talent:L2('得贤','A talent joins'),
+  move:L2('调动','On the road'), ship:L2('输送','Supply train')};
+const TASKORDER = Object.keys(TASKNAME);
+function note(k, m, offs){ (S.tasks=S.tasks||[]).push({k, m, offs:offs.map(o=>o.id)}); }
+function taskScenes(list){
+  return TASKORDER.map(k=>{
+    const t=list.filter(x=>x.k===k); if(!t.length) return null;
+    const lines=t.slice(0,3).map(x=>x.m); if(t.length>3) lines.push(L2(`另有 ${t.length-3} 项`,`and ${t.length-3} more`));
+    return {key:k, title:TASKNAME[k], lines, offs:[...new Set(t.flatMap(x=>x.offs))].map(O).filter(Boolean)};
+  }).filter(Boolean);
+}
+// Plays scenes back to back in one full-screen window. Tap: next scene. Button: skip the rest.
+function reel(scenes){
+  if(!CUT_ON || !MON_ON || !scenes.length) return Promise.resolve();
+  return new Promise(res=>{
+    const d=document.createElement('div'); d.className='cut reel'; d.style.setProperty('--c',fcol(S.player));
+    d.setAttribute('role','dialog'); d.setAttribute('aria-label', ONE('本月纪事','The month in pictures'));
+    d.innerHTML=`<div class="still"></div><video playsinline preload="auto"></video><video playsinline preload="auto"></video><div class="shade"></div>
+      <div class="reelcap"></div><div class="dots">${scenes.length>1?scenes.map(()=>'<i></i>').join(''):''}</div>
+      <button class="btn small cutskip">${scenes.length>1?ONE('全部跳过','Skip all'):ONE('跳过','Skip')} ▸▸</button>`;
+    document.body.appendChild(d);
+    const vs=[...d.querySelectorAll('video')], film=MON_FILM && !calm(), src=i=>CUT_DIR+'t-'+scenes[i].key+'.mp4';
+    let i=-1, timer, over=false;
+    const close=()=>{ if(over) return; over=true; clearTimeout(timer); document.removeEventListener('keydown',key,true); d.classList.add('out');
+      setTimeout(()=>{ vs.forEach(v=>{ v.onplaying=v.onended=v.onerror=null; v.pause(); v.removeAttribute('src'); v.load(); }); d.remove(); res(); },380); };
+    const next=()=>{
+      clearTimeout(timer); if(over) return; if(++i>=scenes.length){ close(); return; }
+      const c=scenes[i], v=vs[i%2], old=vs[(i+1)%2], mine=i, on=()=>!over&&i===mine;
+      d.querySelector('.still').style.backgroundImage=`url('${CUT_DIR}t-${c.key}.webp')`;
+      d.querySelectorAll('.dots i').forEach((x,n)=>x.className=n<i?'past':n===i?'now':'');
+      d.querySelector('.reelcap').innerHTML=`<div class="cutcap">${c.offs&&c.offs.length?`<div class="cutoffs">${c.offs.slice(0,3).map(o=>`<span>${portrait(o,64)}<b>${esc(onm(o))}</b></span>`).join('')}</div>`:''}
+        <div class="cuttxt"><h2 class="brush">${esc(tx(c.title))}</h2>${(c.lines||[]).map(l=>`<p>${esc(tx(l))}</p>`).join('')}</div></div>`;
+      old.classList.remove('show'); old.onplaying=old.onended=old.onerror=null; old.pause();
+      const hold=c.hold||4200;
+      if(!film){ const st=d.querySelector('.still'); st.classList.remove('pan0','pan1','pan2'); void st.offsetWidth; st.classList.add('pan'+i%3); timer=setTimeout(next,c.hold?2800:3400); return; }
+      v.onplaying=()=>{ if(!on()) return; v.classList.add('show'); clearTimeout(timer); timer=setTimeout(next,hold);
+        if(i+1<scenes.length && old.getAttribute('src')!==src(i+1)){ old.src=src(i+1); old.load(); } };
+      v.onended=()=>{ if(on()) next(); };
+      v.onerror=()=>{ if(on()){ clearTimeout(timer); timer=setTimeout(next,2600); } };
+      timer=setTimeout(next,4500);                     // film never started: the painting stands in
+      if(v.getAttribute('src')!==src(i)) v.src=src(i);
+      v.muted=!CUT_SND; v.volume=.6;
+      const p=v.play(); if(p&&p.catch) p.catch(()=>{ if(!on()) return; v.muted=true; const q=v.play(); if(q&&q.catch) q.catch(()=>{}); });
+    };
+    const key=e=>{ if(e.key==='Escape'){ e.preventDefault(); e.stopPropagation(); close(); } else if(e.key==='Enter'||e.key===' '){ e.preventDefault(); e.stopPropagation(); next(); } };
+    document.addEventListener('keydown',key,true);
+    d.onclick=next; d.querySelector('.cutskip').onclick=e=>{ e.stopPropagation(); close(); };
+    next();
   });
 }
 // which film suits this march
