@@ -1900,7 +1900,7 @@ function cutscene(kind, {title, sub, offs=[], colour='#b8352a'}={}){
   });
 }
 // ---- the month in pictures: every order given this month plays its own film when the month ends
-const MON_FILM=false;                          // true once cut/t-*.mp4 exist; until then the paintings play with a moving camera
+const MON_FILM=true;
 let MON_ON=true; try{ MON_ON=localStorage.getItem('luanshi_mon')!=='0'; }catch(e){}
 const TASKNAME = {farm:L2('开垦','Breaking new ground'), comm:L2('商业','Trade'), wall:L2('筑城','Raising the walls'), order:L2('治安','On patrol'),
   draft:L2('征兵','Recruiting'), drill:L2('训练','Drilling the troops'), search:L2('寻访','The search'), talent:L2('得贤','A talent joins'),

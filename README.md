@@ -42,7 +42,7 @@ Everything was generated locally with [ComfyUI](https://github.com/comfyanonymou
 | Battle backdrops | 7 | plain, mountain, river, siege, winter steppe, mountain pass, night camp |
 | Campaign map | 1 | a height field with the real rivers, ranges and coast, repainted by image-to-image |
 | Battle films | 11 | melee, charge, volley, hold, fire, storm, retreat, three river versions, duel |
-| Month-end scenes | 18 | ten kinds of order, four seasons, harvest, locusts, flood, unrest |
+| Month-end films | 18 | ten kinds of order, four seasons, harvest, locusts, flood, unrest |
 | Story films | 8 | five seconds each, with sound |
 | Title art | 1 | |
 
